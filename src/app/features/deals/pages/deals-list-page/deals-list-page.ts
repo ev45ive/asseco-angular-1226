@@ -13,16 +13,11 @@ import { Deal } from '../../model/deal';
   selector: 'app-deals-list-page',
   styles: ``,
   template: `
-    <!-- Emmet Abbreviation -->
-    <!-- .grid.grid-cols-2.gap-5>div.grid.gap-5*2 -->
-
     <div class="grid sm:grid-cols-2 gap-5">
       <div class="grid gap-5">
-        <app-deal-list [deals]="deals()" />
+        <app-deal-list [deals]="deals()" (selectedIdChange)="selectDealById($event)" />
       </div>
       <div class="grid gap-5">
-        {{ mode() }}
-
         @if (mode() == 'details') {
           <app-deal-details [deal]="selectedDeal()" (edit)="showEditor()" />
 
@@ -44,6 +39,13 @@ export class DealsListPage {
   deals = signal<Deal[]>(mockDeals);
   selectedDeal = signal<Deal>(mockDeals[0]);
 
+  selectDealById(id: string) {
+    const found = this.deals().find((d) => d.id == id);
+    if (found) {
+      this.selectedDeal.set(found);
+    }
+  }
+
   showEditor() {
     this.mode.set('editor');
   }
@@ -56,8 +58,4 @@ export class DealsListPage {
     console.log('Saving...', draft);
     this.mode.set('details');
   }
-
-  // now() {
-  //   return new Date().toLocaleTimeString();
-  // }
 }
