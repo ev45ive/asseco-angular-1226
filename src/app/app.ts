@@ -17,7 +17,7 @@ import { single } from 'rxjs';
   ],
   template: `
     <!-- .container.grid.gap-5.m-5 - Tailwind -->
-    <div class="container mx-auto my-5 grid gap-5">
+    <div class="container mx-auto my-5 grid gap-5 min-h-screen">
       <div class="flex gap-5 justify-between items-center py-2">
         <h1 class="text-2xl me-auto">{{ title().toUpperCase() }}</h1>
         
