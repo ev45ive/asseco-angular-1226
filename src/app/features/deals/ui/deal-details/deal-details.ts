@@ -41,5 +41,6 @@ export class DealDetails {
 
   onEdit($event: PointerEvent): void {
     console.log('Edit', $event);
+    this.deal.title = 'Ala ma kota' + Math.random()
   }
 }

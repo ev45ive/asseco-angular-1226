@@ -1,16 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DealList } from '../../ui/deal-list/deal-list';
 import { DealDetails } from '../../ui/deal-details/deal-details';
 import { DealEditor } from '../../ui/deal-editor/deal-editor';
 import { DealTasksList } from '../../ui/deal-tasks-list/deal-tasks-list';
+import { MatAnchor } from '@angular/material/button';
 
 @Component({
-  imports: [RouterOutlet, DealList, DealDetails, DealEditor, DealTasksList],
+  imports: [DealList, DealDetails, DealEditor, DealTasksList, MatAnchor],
   selector: 'app-deals-list-page',
   styles: ``,
   template: `
-
     <!-- Emmet Abbreviation -->
     <!-- .grid.grid-cols-2.gap-5>div.grid.gap-5*2 -->
 
@@ -19,12 +19,35 @@ import { DealTasksList } from '../../ui/deal-tasks-list/deal-tasks-list';
         <app-deal-list />
       </div>
       <div class="grid gap-5">
-        <app-deal-details />
-        <app-deal-editor />
+        {{ mode() }}
 
-        <app-deal-tasks-list />
+        @if (mode() == 'details') {
+          <app-deal-details />
+          <app-deal-tasks-list />
+          <button mat-flat-button (click)="showEditor()">Edit</button>
+        }
+
+        @if (mode() == 'editor') {
+          <app-deal-editor />
+          <button mat-flat-button (click)="showDetails()">Cancel</button>
+        }
       </div>
     </div>
   `,
 })
-export class DealsListPage {}
+export class DealsListPage {
+  mode = signal('details');
+  // this.mode();
+
+  showEditor() {
+    this.mode.set('editor');
+  }
+
+  showDetails() {
+    this.mode.set('details');
+  }
+
+  // now() {
+  //   return new Date().toLocaleTimeString();
+  // }
+}
