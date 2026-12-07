@@ -24,13 +24,16 @@ import { Deal } from '../../model/deal';
         {{ mode() }}
 
         @if (mode() == 'details') {
-          <app-deal-details [deal]="selectedDeal()" />
+          <app-deal-details [deal]="selectedDeal()" (edit)="showEditor()" />
 
           <app-deal-tasks-list />
-          <button mat-flat-button (click)="showEditor()">Edit</button>
-
         } @else if (mode() == 'editor') {
-          <app-deal-editor />
+          <app-deal-editor
+            [deal]="selectedDeal()"
+            (cancel)="showDetails()"
+            (save)="saveDeal($event)"
+          />
+
           <button mat-flat-button (click)="showDetails()">Cancel</button>
         }
       </div>
@@ -48,6 +51,10 @@ export class DealsListPage {
 
   showDetails() {
     this.mode.set('details');
+  }
+
+  saveDeal(draft: Deal) {
+    console.log('Saving...', draft);
   }
 
   // now() {

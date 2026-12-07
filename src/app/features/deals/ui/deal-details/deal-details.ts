@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { MatAnchor } from '@angular/material/button';
 import { Deal } from '../../model/deal';
 
@@ -24,20 +24,17 @@ import { Deal } from '../../model/deal';
       </div>
 
       <div class="flex justify-end">
-        <button mat-flat-button (click)="onEdit($event)">Edit</button>
+        <button mat-flat-button (click)="onEdit()">Edit</button>
       </div>
     </div>
   `,
 })
 export class DealDetails {
-  // readonly deal = input<Deal>(); // InputSignal<Deal | undefined>
-  readonly deal = input.required<Deal>(); // InputSignal<Deal>
+  readonly deal = input.required<Deal>();
 
-  onEdit($event: PointerEvent): void {
-    console.log('Edit', $event);
+  edit = output<Deal['id']>();
 
-    // this.deal()!.title = 'to jest zle!'
-
-    // this.deal.set() // input is read only signal
+  onEdit(): void {
+    this.edit.emit(this.deal().id);
   }
 }
