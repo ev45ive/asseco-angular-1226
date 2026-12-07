@@ -5,6 +5,8 @@ import { DealDetails } from '../../ui/deal-details/deal-details';
 import { DealEditor } from '../../ui/deal-editor/deal-editor';
 import { DealTasksList } from '../../ui/deal-tasks-list/deal-tasks-list';
 import { MatAnchor } from '@angular/material/button';
+import { mockDeals } from '../../data/mock-deals';
+import { Deal } from '../../model/deal';
 
 @Component({
   imports: [DealList, DealDetails, DealEditor, DealTasksList, MatAnchor],
@@ -22,12 +24,12 @@ import { MatAnchor } from '@angular/material/button';
         {{ mode() }}
 
         @if (mode() == 'details') {
-          <app-deal-details />
+          <app-deal-details [deal]="selectedDeal()" />
+
           <app-deal-tasks-list />
           <button mat-flat-button (click)="showEditor()">Edit</button>
-        }
 
-        @else if (mode() == 'editor') {
+        } @else if (mode() == 'editor') {
           <app-deal-editor />
           <button mat-flat-button (click)="showDetails()">Cancel</button>
         }
@@ -37,7 +39,8 @@ import { MatAnchor } from '@angular/material/button';
 })
 export class DealsListPage {
   mode = signal('details');
-  // this.mode();
+
+  selectedDeal = signal<Deal>(mockDeals[0]);
 
   showEditor() {
     this.mode.set('editor');
