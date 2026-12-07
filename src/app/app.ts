@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 
 import { MatAnchor } from '@angular/material/button';
 import { DealsListPage } from './features/deals/pages/deals-list-page/deals-list-page';
+import { single } from 'rxjs';
 
 @Component({
   imports: [RouterOutlet, MatAnchor, DealsListPage],
@@ -19,23 +20,28 @@ import { DealsListPage } from './features/deals/pages/deals-list-page/deals-list
     <div class="container mx-auto my-5 grid gap-5">
       <div class="flex gap-5 justify-between items-center py-2">
         <h1 class="text-2xl me-auto">{{ title().toUpperCase() }}</h1>
-
-        <button mat-raised-button>Konto</button>
-        <button mat-flat-button>Login</button>
+        
+        @if (isLoggedIn()) {
+          <div>Witaj</div>
+          <button mat-raised-button>Konto</button>
+        } @else {
+          <button mat-flat-button (click)="isLoggedIn.set(true)">Login</button>
+        }
       </div>
-
-      <div class="grid grid-cols-2 gap-5">
-        <button mat-flat-button>Test Content</button>
-        <button mat-flat-button>Test</button>
-      </div>
-
-      <!-- container: --> 
+      
+      <!-- container: -->
       <router-outlet />
 
+      <!-- <div class="grid grid-cols-2 gap-5">
+        <button mat-flat-button>Test Content</button>
+        <button mat-flat-button>Test</button>
+      </div> -->
     </div>
   `,
 })
 export class App {
   /* Context */
   protected readonly title = signal('Asseco');
+
+  isLoggedIn = signal(false);
 }
