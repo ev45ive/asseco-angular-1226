@@ -33,7 +33,6 @@ import { Deal } from '../../model/deal';
             (cancel)="showDetails()"
             (save)="saveDeal($event)"
           />
-
         }
       </div>
     </div>
@@ -54,6 +53,7 @@ export class DealsListPage {
 
   saveDeal(draft: Deal) {
     console.log('Saving...', draft);
+    this.mode.set('details');
   }
 
   // now() {
