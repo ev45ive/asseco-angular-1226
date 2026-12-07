@@ -3,14 +3,18 @@ import { RouterOutlet } from '@angular/router';
 
 @Component({
   imports: [RouterOutlet],
-  selector: 'app-root',
-  styles: [],
+  selector: 'app-root, .placki[sos=malinowy]', /* Selector */
+  styles: [`
+    h1{ color:red; }  
+  `],
   template: `
     <h1>Hello, {{ title() }}</h1>
 
     <router-outlet />
-  `,
+  `, /* View = Template + Context bindings */
 })
 export class App {
+  /* Context */
   protected readonly title = signal('asseco');
 }
+ 
