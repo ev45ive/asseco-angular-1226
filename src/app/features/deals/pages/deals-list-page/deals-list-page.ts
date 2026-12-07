@@ -27,7 +27,7 @@ import { MatAnchor } from '@angular/material/button';
           <button mat-flat-button (click)="showEditor()">Edit</button>
         }
 
-        @if (mode() == 'editor') {
+        @else if (mode() == 'editor') {
           <app-deal-editor />
           <button mat-flat-button (click)="showDetails()">Cancel</button>
         }

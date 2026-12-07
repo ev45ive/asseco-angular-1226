@@ -29,8 +29,10 @@ import { MatAnchor } from '@angular/material/button';
   `,
 })
 export class DealDetails {
-  deal = {
+  deal: Deal = {
     id: 'd1',
+    // id: 123 // error
+    // x: 123, // error
     title: 'Enterprise License — Tech Solutions <script>',
     description: 'Annual enterprise license for 50 seats. Awaiting legal review.',
     stage: 'negotiation',
@@ -41,6 +43,16 @@ export class DealDetails {
 
   onEdit($event: PointerEvent): void {
     console.log('Edit', $event);
-    this.deal.title = 'Ala ma kota' + Math.random()
+    this.deal.title = 'Ala ma kota' + Math.random();
   }
+}
+
+interface Deal {
+  id: string;
+  title: string;
+  description: string;
+  stage: string;
+  value: number;
+  contactName: string;
+  public: boolean;
 }
