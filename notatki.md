@@ -26,6 +26,9 @@ Angular CLI       : 22.3.0
 
 ng new asseco --directory "."  --inline-style --inline-template  --routing  --skip-tests  --ssr false  --standalone   --zoneless  
 
+✔ Which stylesheet system would you like to use? Tailwind CSS    [ https://tailwindcss.com  ]
+✔ Which AI tools should Angular integrate with? https://angular.dev/ai/develop-with-ai VSCode    [ `AGENTS.md` + Angular MCP server config ]
+
 
 production project considetarion:   --inline-style false  --inline-template false  --skip-tests false   
 
