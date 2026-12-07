@@ -29,17 +29,7 @@ import { MatAnchor } from '@angular/material/button';
   `,
 })
 export class DealDetails {
-  deal: Deal = {
-    id: 'd1',
-    // id: 123 // error
-    // x: 123, // error
-    title: 'Enterprise License — Tech Solutions <script>',
-    description: 'Annual enterprise license for 50 seats. Awaiting legal review.',
-    stage: 'negotiation',
-    value: 48000,
-    contactName: 'Anna Kowalska',
-    public: true,
-  };
+  deal: Deal = {} as Deal;
 
   onEdit($event: PointerEvent): void {
     console.log('Edit', $event);
