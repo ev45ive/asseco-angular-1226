@@ -91,3 +91,29 @@ https://web-platform-dx.github.io/baseline/
 https://tailwindcss.com/docs/responsive-design#container-queries
 
 https://tailwindcss.com/docs/hover-focus-and-other-states#styling-based-on-parent-state
+
+
+# Schematics - ng generate ...
+
+ng g c features/deals/pages/deals-list-page  
+ng g c features/deals/ui/deal-list  
+ng g c features/deals/ui/deal-tasks-list  
+ng g c features/deals/ui/deal-details  
+ng g c features/deals/ui/deal-editor
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

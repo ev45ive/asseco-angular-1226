@@ -2,9 +2,10 @@ import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { MatAnchor } from '@angular/material/button';
+import { DealsListPage } from './features/deals/pages/deals-list-page/deals-list-page';
 
 @Component({
-  imports: [RouterOutlet, MatAnchor],
+  imports: [RouterOutlet, MatAnchor, DealsListPage],
   selector: 'app-root, .placki[sos=malinowy]',
   styles: [
     `
@@ -24,14 +25,13 @@ import { MatAnchor } from '@angular/material/button';
       </div>
 
       <div class="grid grid-cols-2 gap-5">
-        <!-- Host -->
         <button mat-flat-button>Test Content</button>
         <button mat-flat-button>Test</button>
       </div>
 
-      <!-- Material -->
-
+      <!-- container: --> 
       <router-outlet />
+
     </div>
   `,
 })
