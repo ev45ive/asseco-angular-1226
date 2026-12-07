@@ -1,0 +1,1 @@
+# asseco-angular-1226
