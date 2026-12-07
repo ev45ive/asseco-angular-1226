@@ -34,7 +34,6 @@ import { Deal } from '../../model/deal';
             (save)="saveDeal($event)"
           />
 
-          <button mat-flat-button (click)="showDetails()">Cancel</button>
         }
       </div>
     </div>

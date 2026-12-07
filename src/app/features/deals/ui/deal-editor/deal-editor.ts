@@ -4,6 +4,18 @@ import { Component } from '@angular/core';
   imports: [],
   selector: 'app-deal-editor',
   styles: ``,
-  template: ` <p>deal-editor works!</p> `,
+  template: `
+    <input
+      type="text"
+      class="border p-2"
+      [value]="deal().title"
+      (change)="deal().title = $event.target.value"
+    />
+
+    <button mat-flat-button (click)="showDetails()">Cancel</button>
+  `,
 })
-export class DealEditor {}
+export class DealEditor {
+
+  // TODO: input, output ???
+}
