@@ -22,3 +22,12 @@ ng help
 
 Angular CLI       : 22.3.0
 
+# new workspace
+
+ng new asseco --directory "."  --inline-style --inline-template  --routing  --skip-tests  --ssr false  --standalone   --zoneless  
+
+
+production project considetarion:   --inline-style false  --inline-template false  --skip-tests false   
+
+
+
