@@ -18,7 +18,7 @@ import { Deal } from '../../model/deal';
 
     <div class="grid sm:grid-cols-2 gap-5">
       <div class="grid gap-5">
-        <app-deal-list />
+        <app-deal-list [deals]="deals()" />
       </div>
       <div class="grid gap-5">
         {{ mode() }}
@@ -41,6 +41,7 @@ import { Deal } from '../../model/deal';
 export class DealsListPage {
   mode = signal('details');
 
+  deals = signal<Deal[]>(mockDeals);
   selectedDeal = signal<Deal>(mockDeals[0]);
 
   showEditor() {

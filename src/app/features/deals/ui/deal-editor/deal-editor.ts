@@ -24,6 +24,7 @@ import { MatAnchor } from '@angular/material/button';
 })
 export class DealEditor {
   readonly deal = input.required<Deal>();
+  
   save = output<Deal>();
   cancel = output();
 
