@@ -7,17 +7,7 @@ import { DealEditor } from './features/deals/ui/deal-editor/deal-editor';
 export const routes: Routes = [
   {
     path: 'deals',
-    component: DealsListPage,
-    children: [
-      {
-        path: 'details',
-        component: DealDetails,
-      },
-      {
-        path: 'editor',
-        component: DealEditor,
-      },
-    ],
+    loadChildren: () => import('./features/deals/deals.routes'),
   },
   {
     path: 'contacts',
