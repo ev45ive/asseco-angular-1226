@@ -32,5 +32,22 @@ ng new asseco --directory "."  --inline-style --inline-template  --routing  --sk
 
 production project considetarion:   --inline-style false  --inline-template false  --skip-tests false   
 
+# Node, npm, semver
+https://semver.org/
+https://semver.npmjs.com/
+
+npm i  // package.json + updates
+npm ci // packacage-lock.json // strict integrity check
+
+
+## Local Hot-Reload Dev Server
+
+git pull
+npm install
+  
+ng serve
+ng s --open
+ng s -o  
+npm start
 
 
