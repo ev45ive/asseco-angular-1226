@@ -50,4 +50,7 @@ ng s --open
 ng s -o  
 npm start
 
+# Angular Material + Theme / CDK (headless)
+ng add @angular/material
+
 
