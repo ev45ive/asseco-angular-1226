@@ -16,6 +16,9 @@ import { Deal } from '../../model/deal';
           {{ deal.title }}
         </div>
       }
+      @empty {
+        No Deals
+      }
     </div>
   `,
 })

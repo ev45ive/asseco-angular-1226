@@ -108,7 +108,14 @@ https://en.wikipedia.org/wiki/Persistent_data_structure
 
 
 
+## Server
+cd ./server
+npm i 
 
+npm run dev
+
+http://localhost:3000/api-docs/#/Auth/get_auth_me
+mock-access-u1
 
 
 

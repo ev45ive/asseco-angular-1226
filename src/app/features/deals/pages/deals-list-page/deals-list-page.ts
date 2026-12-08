@@ -45,20 +45,34 @@ import { SharedMaterial } from '@shared/index';
 export class DealsListPage {
   mode = signal<'details' | 'editor' | 'creator'>('details');
 
-  deals = signal<Deal[]>(mockDeals);
+  deals = signal<Deal[]>([]);
 
   selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
 
-  dealEffect = effect((onCleanup) => {
+  loadingDeals = effect(async () => {
+    const res = await fetch('http://localhost:3000/api/deals', {
+      headers: { Authorization: `Bearer ${'mock-access-u1'}` },
+    });
+
+    if (!res.ok) throw new Error(`Error [${res.status}] ${res.statusText}`);
+
+    const data = await res.json();
+
+    this.deals.set(data.items);
+  });
+
+  dealEffect = effect(async (onCleanup) => {
     const id = this.selectedDealId();
-    const deals = this.deals();
 
-    const handle = setTimeout(() => {
-      this.selectedDeal.set(deals.find((d) => d.id == id)!);
-    }, 2000 * Math.random());
+    const res = await fetch('http://localhost:3000/api/deals/' + id, {
+      headers: { Authorization: `Bearer ${'mock-access-u1'}` },
+    });
 
-    onCleanup(() => clearTimeout(handle));
+    const data = await res.json();
+    
+    this.selectedDeal.set(data);
+    // onCleanup(() => clearTimeout(handle));
   });
 
   tasks = computed(() => this.selectedDeal()?.tasks ?? []);
