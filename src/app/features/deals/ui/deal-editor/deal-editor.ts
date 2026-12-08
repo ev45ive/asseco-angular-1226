@@ -21,8 +21,9 @@ import { FormsModule } from '@angular/forms';
       <input
         type="text"
         class="border p-2"
-        [ngModel]="draft().title" (ngModelChange)="draft().title = $event"
+        [(ngModel)]="draft().title"
       />
+        <!-- [ngModel]="draft().title" (ngModelChange)="draft().title = $event" -->
 
       <div class="flex justify-between gap-5">
         <button mat-flat-button (click)="onCancel()">Cancel</button>
