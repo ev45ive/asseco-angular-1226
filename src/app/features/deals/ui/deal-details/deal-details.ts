@@ -6,12 +6,13 @@ import { Deal } from '../../model/deal';
 @Component({
   selector: 'info-grid-item',
   template: ` <div>
-    <dt class="text-label-sm text-on-surface-variant">{{ label() }}</dt>
-    <!-- <dd class="text-body-md">{{ value() }}</dd> -->
+    <div class="text-label-sm text-on-surface-variant">
+      <ng-content select="[info-grid-item-label]">{{ label() }}</ng-content>
+    </div>
     <ng-content>
-      <dd class="text-body-md">
+      <div class="text-body-md">
         {{ value() }}
-      </dd>
+      </div>
     </ng-content>
   </div>`,
   styles: [``],
@@ -44,22 +45,20 @@ export class InfoGridItem {
         </div>
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <info-grid-item label="Value" [value]="deal.value | currency: 'USD'" />
-          <!-- <div>
-            <dt class="text-label-sm text-on-surface-variant">Value</dt>
-            <dd class="text-body-md">{{ deal.value | currency: 'USD' }}</dd>
-          </div> -->
-
           <info-grid-item label="Contact">
-            <a href="#">{{ deal.contactName }}</a>
+            <a href="#" class="underline">{{ deal.contactName }}</a>
           </info-grid-item>
 
           <div>
-            <dt class="text-label-sm text-on-surface-variant">Contact</dt>
-            <dd class="text-body-md">{{ deal.contactName }}</dd>
-          </div>
-          <div>
-            <dt class="text-label-sm text-on-surface-variant">Public</dt>
-            <dd class="text-body-md">{{ deal.public ? 'Yes' : 'No' }}</dd>
+            <span info-grid-item-label> Public </span>
+            <dd
+              [class]="{
+                'text-red-500': deal.public,
+                'text-green-500': !deal.public,
+              }"
+            >
+              {{ deal.public ? 'Yes' : 'No' }}
+            </dd>
           </div>
         </dl>
         <div class="flex items-center gap-2">
