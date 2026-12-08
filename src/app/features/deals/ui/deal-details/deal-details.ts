@@ -1,85 +1,12 @@
-import { Component, computed, Directive, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
-import { MatButton } from '@angular/material/button';
+import { SharedUI } from '@shared/ui';
 import { Deal, DealStage } from '../../model/deal';
-import { HlmCard } from '@spartan-ng/helm/card';
-import { DealStageClass, DealStageLabel } from '@feature/deals/model/deal-stage-config';
+import { DealStageLabel } from '@feature/deals/model/deal-stage-config';
+import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
 
 @Component({
-  selector: 'info-grid-item',
-  template: `
-    <div class="text-label-sm text-on-surface-variant" role="term">
-      <ng-content select="[info-grid-item-label]">{{ label() }}</ng-content>
-    </div>
-    <ng-content>
-      <div class="text-body-md" role="definition">
-        {{ value() }}
-      </div>
-    </ng-content>
-  `,
-  styles: [``],
-})
-export class InfoGridItem {
-  label = input<string>();
-  value = input<string | null>();
-}
-
-@Directive({
-  selector: 'info-grid, [info-grid]',
-  host: {
-    class: 'flex flex-wrap items-start justify-between gap-3',
-  },
-})
-export class InfoGrid {}
-
-@Directive({
-  selector: 'ui-card, [ui-card]',
-  host: {
-    class:
-      'grid gap-4 rounded-md border border-outline-variant bg-surface-container-lowest p-4 text-on-surface shadow-level1',
-  },
-})
-export class UiCard {}
-
-@Component({
-  selector: 'ui-badge',
-  template: ` <span class="rounded-sm  px-2 py-1 text-label-sm"> <ng-content /></span>`,
-  styles: [
-    `
-      :host() > span {
-        background-color: var(--badge-bg, --mat-sys-secondary);
-        color: var(--badge-text, --mat-sys-secondary-container);
-      }
-    `,
-  ],
-})
-export class UIBadge {}
-
-@Component({
-  selector: 'deal-stage-badge',
-  imports: [UIBadge],
-  template: `<ui-badge>{{ label() }}</ui-badge>`,
-  styles: `
-    :host([data-deal-stage='negotiation']) {
-      --badge-text: red;
-      --badge-bg: blue;
-    }
-    :host([data-deal-stage='closed-lost']) {
-      --badge-text: blue;
-      --badge-bg: green;
-    }
-  `,
-  host: { '[attr.data-deal-stage]': 'stage()' },
-})
-export class DealStageBadge {
-  stage = input.required<DealStage>();
-
-  label = computed(() => DealStageLabel[this.stage()]);
-  classes = computed(() => DealStageClass[this.stage()]);
-}
-
-@Component({
-  imports: [CurrencyPipe, MatButton, InfoGridItem, InfoGrid, UiCard, DealStageBadge],
+  imports: [CurrencyPipe, SharedUI, DealStageBadge],
   selector: 'app-deal-details',
   template: `
     @if (deal(); as deal) {

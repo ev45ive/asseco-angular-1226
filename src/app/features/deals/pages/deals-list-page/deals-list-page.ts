@@ -8,9 +8,10 @@ import { MatAnchor, MatFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { mockDeals } from '../../data/mock-deals';
 import { Deal } from '../../model/deal';
+import { SharedMaterial } from '@shared/index';
 
 @Component({
-  imports: [DealList, DealDetails, DealEditor, DealTasksList, MatAnchor, MatFabButton, MatIcon],
+  imports: [DealList, DealDetails, DealEditor, DealTasksList, SharedMaterial],
   selector: 'app-deals-list-page',
   styles: ``,
   template: `
