@@ -50,9 +50,13 @@ export class DealsListPage {
   selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
 
-  loadingDeals = effect(async () => {
+  loadingDeals = effect(async (onCleanup) => {
+    const huston = new AbortController();
+    onCleanup(() => huston.abort('CANCELLED'));
+
     const res = await fetch('http://localhost:3000/api/deals', {
       headers: { Authorization: `Bearer ${'mock-access-u1'}` },
+      signal: huston.signal,
     });
 
     if (!res.ok) throw new Error(`Error [${res.status}] ${res.statusText}`);
@@ -65,14 +69,17 @@ export class DealsListPage {
   dealEffect = effect(async (onCleanup) => {
     const id = this.selectedDealId();
 
+    const huston = new AbortController();
+    onCleanup(() => huston.abort('CANCELLED'));
+
     const res = await fetch('http://localhost:3000/api/deals/' + id, {
       headers: { Authorization: `Bearer ${'mock-access-u1'}` },
+      signal: huston.signal,
     });
 
     const data = await res.json();
-    
+
     this.selectedDeal.set(data);
-    // onCleanup(() => clearTimeout(handle));
   });
 
   tasks = computed(() => this.selectedDeal()?.tasks ?? []);
