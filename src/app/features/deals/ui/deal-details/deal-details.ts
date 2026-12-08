@@ -24,7 +24,7 @@ import { Deal } from '../../model/deal';
           <div><dt class="text-label-sm text-on-surface-variant">Public</dt><dd class="text-body-md">{{ deal.public ? 'Yes' : 'No' }}</dd></div>
         </dl>
         <div class="flex items-center gap-2">
-          <button mat-stroked-button type="button" (click)="onEdit()">Edit</button>
+          <button mat-flat-button type="button" (click)="onEdit()">Edit</button>
         </div>
       </div>
     } @else {

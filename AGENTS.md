@@ -19,6 +19,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 ## Accessibility Requirements
 
+- Use semantic HTML.
 - It MUST pass all AXE checks.
 - It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
 
@@ -36,6 +37,19 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Do NOT use `ngStyle`, use `style` bindings instead
 - Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe`
 - When using external templates/styles, use paths relative to the component TS file.
+- Preserve existing behavior and test identifiers.
+
+## UI and Layout
+
+- Use Angular Material components for standard UI controls.
+- Use semantic colors, typography, corners, and elevation from `src/design/material-tokens.css`. Avoid hardcoded visual values when a suitable token exists.
+- Use Tailwind for layout and spacing where no Material component provides them. Prefer grid, flex, gap, and space utilities over individual padding and margin utilities.
+- Make layouts responsive; allow content to wrap or stack on narrow screens.
+
+## Verification
+
+- Prefer verifying changes against a running `ng serve` instance over running a build.
+- Report whether visual and accessibility checks were performed.
 
 ## State Management
 
