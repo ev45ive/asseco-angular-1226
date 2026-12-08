@@ -103,6 +103,8 @@ ng g c features/deals/ui/deal-editor
 
 
 
+## Persistent Data Structures // Immutability
+https://en.wikipedia.org/wiki/Persistent_data_structure
 
 
 

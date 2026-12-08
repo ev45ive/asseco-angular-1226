@@ -46,8 +46,8 @@ import { Deal } from '../../model/deal';
 export class DealsListPage {
   mode = signal<'details' | 'editor' | 'creator'>('details');
 
-  // deals = signal<Deal[]>(mockDeals);
-  deals = signal<ReadonlyArray<Deal>>(mockDeals);
+  deals = signal<Deal[]>(mockDeals);
+  // deals = signal<ReadonlyArray<Deal>>(mockDeals);
 
   selectedDealId = signal<Deal['id'] | undefined>(undefined);
   selectedDeal = signal<Deal | undefined>(undefined);
@@ -79,17 +79,24 @@ export class DealsListPage {
   saveDeal(draft: Deal) {
     console.log('Saving...', draft);
 
-    for (let index in this.deals()) {
-      if (this.deals()[index].id === draft.id) {
-        this.deals()[index] = draft; // Error Index signature in type 'readonly Deal[]' only permits reading.
-      }
-    }
+    // for (let index in this.deals()) {
+    //   if (this.deals()[index].id === draft.id) {
+    //     this.deals()[index] = draft; // Error Index signature in type 'readonly Deal[]' only permits reading.
+    //   }
+    // }
+    // this.deals.set([...this.deals()]); // new ref!
 
-    this.deals.set([...this.deals()]); // new ref!
+    // this.deals.set(this.deals().map((d) => (d.id === draft.id ? draft : d)));
+
+    // this.deals.update(deals => deals) // no op!
+
+    // Transform signal value to new changed copy:
+    this.deals.update(deals => deals.map(d => d.id === draft.id? draft : d))
 
     // this.deals.set(this.deals()); // noop!
+    // this.deals.set(this.deals()); // noop!
     // this.selectedDealId.set(draft.id); // noop
-
+    
     this.mode.set('details');
   }
 
