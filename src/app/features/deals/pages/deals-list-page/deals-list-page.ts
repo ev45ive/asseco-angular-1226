@@ -37,7 +37,9 @@ import { Deal } from '../../model/deal';
             (save)="saveDeal($event)"
           />
         } @else if (mode() == 'creator') {
-          <app-deal-editor (cancel)="showDetails()" (save)="saveDeal($event)" />
+          <app-deal-editor 
+            (cancel)="showDetails()"
+            (save)="createDeal($event)" />
         }
       </div>
     </div>
@@ -79,6 +81,7 @@ export class DealsListPage {
         this.deals()[index] = draft;
       }
     }
+
     this.selectedDealId.set(draft.id);
     this.mode.set('details');
   }
