@@ -15,11 +15,10 @@ import { Deal } from '../../model/deal';
   template: `
     <div class="grid sm:grid-cols-2 gap-5">
       <div class="grid gap-5">
-        <app-deal-list
-          [selectedId]="selectedDealId()"
-          [deals]="deals()"
-          (selectedIdChange)="selectDealById($event)"
-        />
+        <app-deal-list [deals]="deals()" [(selectedId)]="selectedDealId" />
+        
+        <!-- [selectedId]="selectedDealId()"
+          (selectedIdChange)="selectDealById($event)" -->
       </div>
       <div class="grid gap-5">
         @if (mode() == 'details') {
@@ -62,9 +61,9 @@ export class DealsListPage {
 
   tasks = computed(() => this.selectedDeal()?.tasks ?? []);
 
-  selectDealById(id: string) {
-    this.selectedDealId.set(id);
-  }
+  // selectDealById(id: string) {
+  //   this.selectedDealId.set(id);
+  // }
 
   showEditor() {
     this.mode.set('editor');

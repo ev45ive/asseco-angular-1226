@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { Deal } from '../../model/deal';
 
 @Component({
@@ -11,7 +11,7 @@ import { Deal } from '../../model/deal';
         <div
           class="p-2"
           [class.bg-red-500]="selectedId() === deal.id"
-          (click)="selectedIdChange.emit(deal.id)"
+          (click)="selectedId.set(deal.id)"
         >
           {{ deal.title }}
         </div>
@@ -21,7 +21,9 @@ import { Deal } from '../../model/deal';
 })
 export class DealList {
   deals = input<Deal[]>([]);
-  selectedId = input<Deal['id']>('');
+  
+  selectedId = model<Deal['id']>()
 
-  selectedIdChange = output<Deal['id']>();
+  // selectedId = input<Deal['id']>('');
+  // selectedIdChange = output<Deal['id']>();
 }
