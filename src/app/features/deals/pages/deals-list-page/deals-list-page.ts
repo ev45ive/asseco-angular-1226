@@ -1,88 +1,62 @@
-import { Component, computed, effect, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, computed, signal } from '@angular/core';
 import { DealList } from '../../ui/deal-list/deal-list';
 import { DealDetails } from '../../ui/deal-details/deal-details';
 import { DealEditor } from '../../ui/deal-editor/deal-editor';
 import { DealTasksList } from '../../ui/deal-tasks-list/deal-tasks-list';
-import { MatAnchor, MatFabButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
 import { mockDeals } from '../../data/mock-deals';
 import { Deal } from '../../model/deal';
+import { Task } from '../../model/task';
 
 @Component({
-  imports: [DealList, DealDetails, DealEditor, DealTasksList, MatAnchor, MatFabButton, MatIcon],
   selector: 'app-deals-list-page',
-  styles: ``,
+  imports: [DealList, DealDetails, DealEditor, DealTasksList],
   template: `
-    <div class="grid sm:grid-cols-2 gap-5">
-      <div class="grid gap-5">
+    <div class="deals-page">
+      <header class="deals-heading">
+        <h2>Deals</h2>
+        <button class="deal-primary" (click)="mode.set('creator')">New Deal</button>
+      </header>
+      <div class="deals-layout">
         <app-deal-list [deals]="deals()" [(selectedId)]="selectedDealId" />
-
-        <div class="relative flex justify-end">
-          <button mat-fab class="absolute -top-10 right-5" (click)="mode.set('creator')">
-            <mat-icon>add</mat-icon>
-          </button>
+        <div class="deals-content">
+          @let deal = selectedDeal();
+          @if (mode() === 'details') {
+            <app-deal-details [deal]="deal" (edit)="mode.set('editor')" />
+            @if (deal) {
+              <app-deal-tasks-list [tasks]="deal.tasks ?? []" (tasksChange)="updateTasks($event)" />
+            }
+          } @else if (mode() === 'editor') {
+            <app-deal-editor
+              [deal]="deal"
+              (cancel)="mode.set('details')"
+              (save)="saveDeal($event)"
+            />
+          } @else {
+            <app-deal-editor (cancel)="mode.set('details')" (save)="createDeal($event)" />
+          }
         </div>
-      </div>
-
-      <div class="grid gap-5">
-        @let activeMode = mode(); @let deal = selectedDeal();
-
-        @if (activeMode == 'details') {
-          <app-deal-details [deal]="deal" (edit)="showEditor()" />
-
-          <app-deal-tasks-list />
-        } @else if (activeMode == 'editor') {
-          <app-deal-editor [deal]="deal" (cancel)="showDetails()" (save)="saveDeal($event)" />
-        } @else if (activeMode == 'creator') {
-          <app-deal-editor (cancel)="showDetails()" (save)="createDeal($event)" />
-        }
       </div>
     </div>
   `,
 })
 export class DealsListPage {
   mode = signal<'details' | 'editor' | 'creator'>('details');
-
   deals = signal<Deal[]>(mockDeals);
-
-  selectedDealId = signal<Deal['id'] | undefined>(undefined);
-  selectedDeal = signal<Deal | undefined>(undefined);
-
-  dealEffect = effect((onCleanup) => {
-    const id = this.selectedDealId();
-    const deals = this.deals();
-
-    const handle = setTimeout(() => {
-      this.selectedDeal.set(deals.find((d) => d.id == id)!);
-    }, 2000 * Math.random());
-
-    onCleanup(() => clearTimeout(handle));
-  });
-
-  tasks = computed(() => this.selectedDeal()?.tasks ?? []);
-
-  showEditor() {
-    this.mode.set('editor');
-  }
-
-  showDetails() {
-    this.mode.set('details');
-  }
-
+  selectedDealId = signal<Deal['id'] | undefined>(mockDeals[0]?.id);
+  selectedDeal = computed(() => this.deals().find((deal) => deal.id === this.selectedDealId()));
   saveDeal(draft: Deal) {
-    console.log('Saving...', draft);
-
-    this.deals.update((deals) => deals.map((d) => (d.id === draft.id ? draft : d)));
+    this.deals.update((deals) => deals.map((deal) => (deal.id === draft.id ? draft : deal)));
     this.selectedDealId.set(draft.id);
     this.mode.set('details');
   }
-
   createDeal(draft: Deal) {
-    console.log('Saving...', draft);
-
-    this.deals.update((deals) => [...deals, { ...draft, id: crypto.randomUUID() }]);
-    this.selectedDealId.set(draft.id);
+    const deal = { ...draft, id: crypto.randomUUID() };
+    this.deals.update((deals) => [...deals, deal]);
+    this.selectedDealId.set(deal.id);
     this.mode.set('details');
+  }
+  updateTasks(tasks: Task[]) {
+    const id = this.selectedDealId();
+    this.deals.update((deals) => deals.map((deal) => (deal.id === id ? { ...deal, tasks } : deal)));
   }
 }
