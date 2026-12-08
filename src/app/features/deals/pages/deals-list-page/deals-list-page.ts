@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DealList } from '../../ui/deal-list/deal-list';
 import { DealDetails } from '../../ui/deal-details/deal-details';
@@ -39,14 +39,19 @@ export class DealsListPage {
   deals = signal<Deal[]>(mockDeals);
 
   selectedDealId = signal<Deal['id']>('d1');
-  // selectedDeal = signal<Deal>(mockDeals[0]);
+  selectedDeal = signal<Deal>(mockDeals[0]);
 
-  // =SUM(A1,B2) // lazy // memoized // unsubscribes not used signals
-  selectedDeal = computed(() => {
-    console.log('Effect');
+  // async / no return value
+  dealEffect = effect(() => {
+    // EFECTS SHOULD NOT SYNCHRONIZE SIGNALS
+    this.selectedDeal.set( this.deals().find((d) => d.id == this.selectedDealId())! );
 
-    return this.deals().find((d) => d.id == this.selectedDealId())!;
   });
+
+  // =SUM(A1,B2) // lazy // memoized // unsubscribes not used signals // readonly // sync
+  // selectedDeal = computed(() => {
+  //   return this.deals().find((d) => d.id == this.selectedDealId())!;
+  // });
 
   tasks = computed(() => this.selectedDeal()?.tasks ?? []);
 
