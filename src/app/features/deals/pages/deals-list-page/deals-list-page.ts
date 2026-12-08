@@ -41,19 +41,14 @@ export class DealsListPage {
   selectedDealId = signal<Deal['id']>('d1');
   // selectedDeal = signal<Deal>(mockDeals[0]);
 
-  // =SUM(A1,B2)
+  // =SUM(A1,B2) // lazy // memoized // unsubscribes not used signals
   selectedDeal = computed(() => {
-    this.selectedDealId(); // tracking!
-
-    // this.selectedDeal() // ERROR Error: Detected cycle in computations.
-
     console.log('Effect');
 
-    return mockDeals[0];
-    // return this.deals().find((d) => d.id == this.selectedDealId());
+    return this.deals().find((d) => d.id == this.selectedDealId())!;
   });
 
-  tasks = computed(() => this.selectedDeal().tasks ?? []);
+  tasks = computed(() => this.selectedDeal()?.tasks ?? []);
 
   selectDealById(id: string) {
     this.selectedDealId.set(id);
