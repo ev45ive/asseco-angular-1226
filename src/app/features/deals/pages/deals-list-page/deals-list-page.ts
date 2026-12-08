@@ -43,9 +43,10 @@ export class DealsListPage {
 
   // async / no return value
   dealEffect = effect(() => {
-    // EFECTS SHOULD NOT SYNCHRONIZE SIGNALS
-    this.selectedDeal.set( this.deals().find((d) => d.id == this.selectedDealId())! );
-
+    
+    setTimeout(() => {
+      this.selectedDeal.set(this.deals().find((d) => d.id == this.selectedDealId())!);
+    }, 1000);
   });
 
   // =SUM(A1,B2) // lazy // memoized // unsubscribes not used signals // readonly // sync
