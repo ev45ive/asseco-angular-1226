@@ -1,20 +1,21 @@
-import { Component, input, output } from '@angular/core';
+import { Component, Directive, input, output } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 import { Deal } from '../../model/deal';
+import { HlmCard } from '@spartan-ng/helm/card';
 
 @Component({
   selector: 'info-grid-item',
-  template: ` <div>
-    <div class="text-label-sm text-on-surface-variant">
+  template: `
+    <div class="text-label-sm text-on-surface-variant" role="term">
       <ng-content select="[info-grid-item-label]">{{ label() }}</ng-content>
     </div>
     <ng-content>
-      <div class="text-body-md">
+      <div class="text-body-md" role="definition">
         {{ value() }}
       </div>
     </ng-content>
-  </div>`,
+  `,
   styles: [``],
 })
 export class InfoGridItem {
@@ -22,16 +23,30 @@ export class InfoGridItem {
   value = input<string | null>();
 }
 
+@Directive({
+  selector: 'info-grid, [info-grid]',
+  host: {
+    class: 'flex flex-wrap items-start justify-between gap-3',
+  },
+})
+export class InfoGrid {}
+
+@Directive({
+  selector: 'ui-card, [ui-card]',
+  host: {
+    class:
+      'grid gap-4 rounded-md border border-outline-variant bg-surface-container-lowest p-4 text-on-surface shadow-level1',
+  },
+})
+export class UiCard {}
+
 @Component({
-  imports: [CurrencyPipe, MatButton, InfoGridItem],
+  imports: [CurrencyPipe, MatButton, InfoGridItem, InfoGrid, UiCard],
   selector: 'app-deal-details',
   template: `
     @if (deal(); as deal) {
-      <div
-        class="grid gap-4 rounded-md border border-outline-variant bg-surface-container-lowest p-4 text-on-surface shadow-level1"
-        [attr.data-testid]="'deal_' + deal.id"
-      >
-        <div class="flex flex-wrap items-start justify-between gap-3">
+      <ui-card>
+        <div class="flex">
           <div class="min-w-0 flex-1">
             <h3 class="text-title-md" [title]="deal.title">{{ deal.title }}</h3>
             <p class="text-body-sm text-on-surface-variant">{{ deal.description }}</p>
@@ -43,28 +58,29 @@ export class InfoGridItem {
             >
           </div>
         </div>
-        <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+
+        <info-grid>
           <info-grid-item label="Value" [value]="deal.value | currency: 'USD'" />
           <info-grid-item label="Contact">
             <a href="#" class="underline">{{ deal.contactName }}</a>
           </info-grid-item>
-
-          <div>
+          <info-grid-item>
             <span info-grid-item-label> Public </span>
-            <dd
+            <div
               [class]="{
                 'text-red-500': deal.public,
                 'text-green-500': !deal.public,
               }"
             >
               {{ deal.public ? 'Yes' : 'No' }}
-            </dd>
-          </div>
-        </dl>
-        <div class="flex items-center gap-2">
+            </div>
+          </info-grid-item>
+        </info-grid>
+
+        <div class="flex items-center gap-2" role="">
           <button matButton="filled" type="button" (click)="onEdit()">Edit</button>
         </div>
-      </div>
+      </ui-card>
     } @else {
       <div class="grid gap-5">Select deal to show details</div>
     }
