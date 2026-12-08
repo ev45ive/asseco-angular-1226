@@ -22,6 +22,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - Before creating or changing project file structure or imports, read `docs/ARCHITECTURE.md` and follow its responsibilities and dependency boundaries.
 - Use applicable path aliases defined in `tsconfig.json` for imports, while respecting the architecture's public APIs and dependency boundaries.
+- Keep domain-specific components in their feature; move domain-independent primitives to shared when ready for reuse.
+- Provide individual exports and cohesive, reasonably small Angular import arrays from shared barrels when useful. Keep domain-specific components out of generic shared groups.
 
 ## Accessibility Requirements
 
@@ -44,6 +46,12 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe`
 - When using external templates/styles, use paths relative to the component TS file.
 - Preserve existing behavior and test identifiers.
+- Compose domain UI from generic primitives; use domain-specific wrappers to translate domain data into labels, styles, or behavior.
+- Use directives for reusable host layout or styling without unnecessary wrapper elements.
+- Use content projection, including selective slots and fallback content, for customizable components. Ensure projected content retains the intended semantics.
+- Use `input.required()` for mandatory inputs and derive display values from configuration with `computed()`.
+- Keep presentational components decoupled from actions: accept data via inputs and emit events for the parent to handle.
+- Use indexed access types such as `Deal['id']` to keep event payloads aligned with models.
 
 ## UI and Layout
 
@@ -51,6 +59,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use semantic colors, typography, corners, and elevation from `src/design/material-tokens.css`. Avoid hardcoded visual values when a suitable token exists.
 - Use Tailwind for layout and spacing where no Material component provides them. Prefer grid, flex, gap, and space utilities over individual padding and margin utilities.
 - Make layouts responsive; allow content to wrap or stack on narrow screens.
+- Use host attribute bindings for state-based CSS selectors and CSS custom properties as a styling seam between generic primitives and specialized wrappers. Use valid nested `var()` fallbacks.
 
 ## Verification
 
@@ -70,6 +79,9 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`
 - Use the async pipe to handle observables
 - Do not assume globals like (`new Date()`) are available.
+- Use `@if (value(); as value)` to alias and narrow optional signal values in templates.
+- Use pipes for display formatting, specifying the intended currency explicitly when formatting monetary values.
+- Use object-based class bindings when classes depend on state.
 
 ## Services
 
