@@ -1,4 +1,13 @@
-import { Component, input, OnChanges, OnInit, output, signal, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  input,
+  linkedSignal,
+  OnChanges,
+  OnInit,
+  output,
+  signal,
+  SimpleChanges,
+} from '@angular/core';
 import { Deal } from '../../model/deal';
 import { MatAnchor } from '@angular/material/button';
 
@@ -23,12 +32,14 @@ import { MatAnchor } from '@angular/material/button';
   `,
 })
 export class DealEditor /* implements OnInit, OnChanges */ {
-  readonly deal = input.required<Deal>();
+  readonly deal = input<Deal>();
 
-  draft = signal<Deal | null>(null);
+  draft = linkedSignal<Deal>(() => {
+    return { ...(this.deal() ?? EMPTY_DEAL) };
+  });
 
-  ngOnInit(): void {}
-
+  // draft = signal<Deal | null>(null);
+  // ngOnInit(): void {}
   // ngOnChanges(changes: SimpleChanges): void {
   //   this.draft.set({ ...this.deal(), tasks: [...this.deal().tasks!] });
   //   // structuredClone()
@@ -38,10 +49,21 @@ export class DealEditor /* implements OnInit, OnChanges */ {
   cancel = output();
 
   onSave() {
-    this.save.emit(this.deal());
+    this.save.emit(this.draft());
   }
 
   onCancel() {
     this.cancel.emit();
   }
 }
+
+const EMPTY_DEAL: Deal = {
+  id: '',
+  contactName: '',
+  description: '',
+  public: false,
+  stage: 'new',
+  title: '',
+  value: 0,
+  tasks: [],
+};
