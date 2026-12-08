@@ -10,9 +10,10 @@ import {
 } from '@angular/core';
 import { Deal } from '../../model/deal';
 import { MatAnchor } from '@angular/material/button';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [MatAnchor],
+  imports: [MatAnchor, FormsModule],
   selector: 'app-deal-editor',
   styles: ``,
   template: `
@@ -20,8 +21,7 @@ import { MatAnchor } from '@angular/material/button';
       <input
         type="text"
         class="border p-2"
-        [value]="draft()!.title"
-        (change)="draft()!.title = $event.target.value"
+        [ngModel]="draft().title" (ngModelChange)="draft().title = $event"
       />
 
       <div class="flex justify-between gap-5">
@@ -37,13 +37,6 @@ export class DealEditor /* implements OnInit, OnChanges */ {
   draft = linkedSignal<Deal>(() => {
     return { ...(this.deal() ?? EMPTY_DEAL) };
   });
-
-  // draft = signal<Deal | null>(null);
-  // ngOnInit(): void {}
-  // ngOnChanges(changes: SimpleChanges): void {
-  //   this.draft.set({ ...this.deal(), tasks: [...this.deal().tasks!] });
-  //   // structuredClone()
-  // }
 
   save = output<Deal>();
   cancel = output();

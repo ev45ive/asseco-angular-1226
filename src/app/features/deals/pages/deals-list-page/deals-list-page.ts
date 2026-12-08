@@ -49,12 +49,9 @@ export class DealsListPage {
   dealEffect = effect((onCleanup) => {
     const id = this.selectedDealId(); // tracking!
 
-    const handle = setTimeout(
-      () => {
-        this.selectedDeal.set(this.deals().find((d) => d.id == id)!);
-      },
-      1000 + 2000 * Math.random(),
-    );
+    const handle = setTimeout(() => {
+      this.selectedDeal.set(this.deals().find((d) => d.id == id)!);
+    }, 2000 * Math.random());
     onCleanup(() => clearTimeout(handle));
   });
 
@@ -67,11 +64,6 @@ export class DealsListPage {
 
   selectDealById(id: string) {
     this.selectedDealId.set(id);
-
-    // const found = this.deals().find((d) => d.id == id);
-    // if (found) {
-    //   this.selectedDeal.set(found);
-    // }
   }
 
   showEditor() {
