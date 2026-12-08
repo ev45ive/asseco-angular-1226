@@ -14,7 +14,7 @@ export const mockDeals: Deal[] = [
     id: 'd2',
     title: 'Pilot Program — DataFlow',
     description: '3-month pilot for data integration module.',
-    stage: 'new',
+    stage: 'closed-lost',
     value: 12000,
     contactName: 'Marek Nowak',
     public: false,

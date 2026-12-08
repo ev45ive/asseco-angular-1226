@@ -1,8 +1,9 @@
-import { Component, Directive, input, output } from '@angular/core';
+import { Component, computed, Directive, input, output } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
-import { Deal } from '../../model/deal';
+import { Deal, DealStage } from '../../model/deal';
 import { HlmCard } from '@spartan-ng/helm/card';
+import { DealStageClass, DealStageLabel } from '@feature/deals/model/deal-stage-config';
 
 @Component({
   selector: 'info-grid-item',
@@ -42,16 +43,43 @@ export class UiCard {}
 
 @Component({
   selector: 'ui-badge',
-  template: ` <span
-    class="rounded-sm bg-secondary-container px-2 py-1 text-label-sm text-on-secondary-container"
-    ><ng-content
-  /></span>`,
-  styles: [``],
+  template: ` <span class="rounded-sm  px-2 py-1 text-label-sm"> <ng-content /></span>`,
+  styles: [
+    `
+      :host() > span {
+        background-color: var(--badge-bg, --mat-sys-secondary);
+        color: var(--badge-text, --mat-sys-secondary-container);
+      }
+    `,
+  ],
 })
 export class UIBadge {}
 
 @Component({
-  imports: [CurrencyPipe, MatButton, InfoGridItem, InfoGrid, UiCard, UIBadge],
+  selector: 'deal-stage-badge',
+  imports: [UIBadge],
+  template: `<ui-badge>{{ label() }}</ui-badge>`,
+  styles: `
+    :host([data-deal-stage='negotiation']) {
+      --badge-text: red;
+      --badge-bg: blue;
+    }
+    :host([data-deal-stage='closed-lost']) {
+      --badge-text: blue;
+      --badge-bg: green;
+    }
+  `,
+  host: { '[attr.data-deal-stage]': 'stage()' },
+})
+export class DealStageBadge {
+  stage = input.required<DealStage>();
+
+  label = computed(() => DealStageLabel[this.stage()]);
+  classes = computed(() => DealStageClass[this.stage()]);
+}
+
+@Component({
+  imports: [CurrencyPipe, MatButton, InfoGridItem, InfoGrid, UiCard, DealStageBadge],
   selector: 'app-deal-details',
   template: `
     @if (deal(); as deal) {
@@ -61,7 +89,7 @@ export class UIBadge {}
             <h3 class="text-title-md" [title]="deal.title">{{ deal.title }}</h3>
             <p class="text-body-sm text-on-surface-variant">{{ deal.description }}</p>
           </div>
-          <ui-badge>{{ deal.stage }}</ui-badge>
+          <deal-stage-badge [stage]="deal.stage" />
         </div>
 
         <info-grid>
