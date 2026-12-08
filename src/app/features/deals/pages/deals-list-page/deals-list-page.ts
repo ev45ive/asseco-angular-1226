@@ -46,13 +46,13 @@ import { Deal } from '../../model/deal';
 export class DealsListPage {
   mode = signal<'details' | 'editor' | 'creator'>('details');
 
-  deals = signal<Deal[]>(mockDeals);
+  // deals = signal<Deal[]>(mockDeals);
+  deals = signal<ReadonlyArray<Deal>>(mockDeals);
 
   selectedDealId = signal<Deal['id'] | undefined>(undefined);
   selectedDeal = signal<Deal | undefined>(undefined);
 
   dealEffect = effect((onCleanup) => {
-    
     const id = this.selectedDealId();
     const deals = this.deals();
 
@@ -81,7 +81,7 @@ export class DealsListPage {
 
     for (let index in this.deals()) {
       if (this.deals()[index].id === draft.id) {
-        this.deals()[index] = draft;
+        this.deals()[index] = draft; // Error Index signature in type 'readonly Deal[]' only permits reading.
       }
     }
 
