@@ -14,8 +14,8 @@ import { Deal } from '../../model/deal';
   selector: 'app-deals-list-page',
   styles: ``,
   template: `
-    <div class="grid sm:grid-cols-2 gap-5">
-      <div class="grid gap-5">
+    <div class="grid sm:grid-cols-2 gap-md">
+      <div class="grid gap-md">
         <app-deal-list [deals]="deals()" [(selectedId)]="selectedDealId" />
 
         <div class="relative flex justify-end">

@@ -15,8 +15,8 @@ import { MatAnchor } from '@angular/material/button';
   ],
   template: `
     <!-- .container.grid.gap-5.m-5 - Tailwind -->
-    <div class="container mx-auto my-5 grid gap-5 ">
-      <div class="flex gap-5 justify-between items-center py-2">
+    <div class="app-container">
+      <div class="app-navbar">
         <h1 class="text-2xl ">{{ title().toUpperCase() }}</h1>
 
         <div class="flex gap-5 items-center me-auto">

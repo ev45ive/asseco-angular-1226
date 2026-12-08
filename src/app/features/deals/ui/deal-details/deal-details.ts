@@ -7,20 +7,20 @@ import { Deal } from '../../model/deal';
   selector: 'app-deal-details',
   template: `
     @if (deal(); as deal) {
-      <div class="grid gap-5">
-        <div class="grid gap-2" [title]="deal.title" [attr.data-testid]="'deal_' + deal.id">
+      <div class="grid gap-5 ">
+        <div class="grid gap-sm" [title]="deal.title" [attr.data-testid]="'deal_' + deal.id">
           <h3>{{ deal.title }}</h3>
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-sm">
           {{ deal.description }}
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-sm">
           {{ deal.contactName }}
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-sm">
           {{ deal.stage.toUpperCase() }}
         </div>
-        <div class="grid gap-2" [style.color]="deal.public ? 'green' : 'red'">
+        <div class="grid gap-sm" [style.color]="deal.public ? 'green' : 'red'">
           {{ deal.public ? 'Yes' : 'No' }}
         </div>
 

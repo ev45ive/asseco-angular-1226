@@ -1,7 +1,19 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+@import './design/material-tokens.css';
 
-@theme {
+@theme inline {
   /* --spacing: 0.25rem; */
+
+  --spacing-sm: calc(var(--spacing) * 2);
+  --spacing-md: calc(var(--spacing) * 5);
+}
+
+.app-container {
+  @apply container mx-auto my-5 grid gap-5;
+}
+
+.app-navbar {
+  @apply flex gap-5 justify-between items-center py-2;
 }
