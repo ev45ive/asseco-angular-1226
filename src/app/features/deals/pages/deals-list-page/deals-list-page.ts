@@ -37,9 +37,7 @@ import { Deal } from '../../model/deal';
             (save)="saveDeal($event)"
           />
         } @else if (mode() == 'creator') {
-          <app-deal-editor 
-            (cancel)="showDetails()"
-            (save)="createDeal($event)" />
+          <app-deal-editor (cancel)="showDetails()" (save)="createDeal($event)" />
         }
       </div>
     </div>
@@ -54,10 +52,15 @@ export class DealsListPage {
   selectedDeal = signal<Deal | undefined>(undefined);
 
   dealEffect = effect((onCleanup) => {
+    
     const id = this.selectedDealId();
+    const deals = this.deals();
+
+    // this.mode() // fake triger!
+    // this.changeForcedTimestamp() // fake triger!
 
     const handle = setTimeout(() => {
-      this.selectedDeal.set(this.deals().find((d) => d.id == id)!);
+      this.selectedDeal.set(deals.find((d) => d.id == id)!);
     }, 2000 * Math.random());
 
     onCleanup(() => clearTimeout(handle));
@@ -82,7 +85,11 @@ export class DealsListPage {
       }
     }
 
-    this.selectedDealId.set(draft.id);
+    this.deals.set([...this.deals()]); // new ref!
+
+    // this.deals.set(this.deals()); // noop!
+    // this.selectedDealId.set(draft.id); // noop
+
     this.mode.set('details');
   }
 
