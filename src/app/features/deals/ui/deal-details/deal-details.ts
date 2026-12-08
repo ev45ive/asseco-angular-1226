@@ -1,31 +1,30 @@
 import { Component, input, output } from '@angular/core';
-import { MatAnchor } from '@angular/material/button';
+import { CurrencyPipe } from '@angular/common';
+import { MatButton } from '@angular/material/button';
 import { Deal } from '../../model/deal';
 
 @Component({
-  imports: [MatAnchor],
+  imports: [CurrencyPipe, MatButton],
   selector: 'app-deal-details',
   template: `
     @if (deal(); as deal) {
-      <div class="grid gap-5 ">
-        <div class="grid gap-sm" [title]="deal.title" [attr.data-testid]="'deal_' + deal.id">
-          <h3>{{ deal.title }}</h3>
+      <div class="grid gap-4 rounded-md border border-outline-variant bg-surface-container-lowest p-4 text-on-surface shadow-level1" [attr.data-testid]="'deal_' + deal.id">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <h3 class="text-title-md" [title]="deal.title">{{ deal.title }}</h3>
+            <p class="text-body-sm text-on-surface-variant">{{ deal.description }}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="rounded-sm bg-secondary-container px-2 py-1 text-label-sm text-on-secondary-container">{{ deal.stage }}</span>
+          </div>
         </div>
-        <div class="grid gap-sm">
-          {{ deal.description }}
-        </div>
-        <div class="grid gap-sm">
-          {{ deal.contactName }}
-        </div>
-        <div class="grid gap-sm">
-          {{ deal.stage.toUpperCase() }}
-        </div>
-        <div class="grid gap-sm" [style.color]="deal.public ? 'green' : 'red'">
-          {{ deal.public ? 'Yes' : 'No' }}
-        </div>
-
-        <div class="flex justify-end">
-          <button mat-flat-button (click)="onEdit()">Edit</button>
+        <dl class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div><dt class="text-label-sm text-on-surface-variant">Value</dt><dd class="text-body-md">{{ deal.value | currency:'USD' }}</dd></div>
+          <div><dt class="text-label-sm text-on-surface-variant">Contact</dt><dd class="text-body-md">{{ deal.contactName }}</dd></div>
+          <div><dt class="text-label-sm text-on-surface-variant">Public</dt><dd class="text-body-md">{{ deal.public ? 'Yes' : 'No' }}</dd></div>
+        </dl>
+        <div class="flex items-center gap-2">
+          <button mat-stroked-button type="button" (click)="onEdit()">Edit</button>
         </div>
       </div>
     } @else {
