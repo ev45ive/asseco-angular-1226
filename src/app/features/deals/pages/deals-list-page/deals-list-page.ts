@@ -15,6 +15,13 @@ import { SharedMaterial } from '@shared/index';
   selector: 'app-deals-list-page',
   styles: ``,
   template: `
+    @if (loading()) {
+      Loading ...
+    }
+    @if (error(); as error) {
+      {{ error.message }}
+    }
+
     <div class="grid md:grid-cols-[300px_1fr] gap-md">
       <div class="grid gap-md">
         <app-deal-list [deals]="deals()" [(selectedId)]="selectedDealId" />
@@ -50,20 +57,30 @@ export class DealsListPage {
   selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
 
+  loading = signal(false);
+  error = signal<Error | undefined>(undefined);
+
   loadingDeals = effect(async (onCleanup) => {
     const huston = new AbortController();
     onCleanup(() => huston.abort('CANCELLED'));
 
-    const res = await fetch('http://localhost:3000/api/deals', {
-      headers: { Authorization: `Bearer ${'mock-access-u1'}` },
-      signal: huston.signal,
-    });
+    try {
+      this.loading.set(true);
+      const res = await fetch('http://localhost:3000/api/deals', {
+        headers: { Authorization: `Bearer ${'mock-access-u1'}` },
+        signal: huston.signal,
+      });
 
-    if (!res.ok) throw new Error(`Error [${res.status}] ${res.statusText}`);
+      if (!res.ok) throw new Error(`Error [${res.status}] ${res.statusText}`);
 
-    const data = await res.json();
+      const data = await res.json();
 
-    this.deals.set(data.items);
+      this.deals.set(data.items);
+    } catch (e: unknown) {
+      if (e instanceof Error) this.error.set(e);
+    } finally {
+      this.loading.set(false);
+    }
   });
 
   dealEffect = effect(async (onCleanup) => {
@@ -71,15 +88,25 @@ export class DealsListPage {
 
     const huston = new AbortController();
     onCleanup(() => huston.abort('CANCELLED'));
+    try {
+      this.loading.set(true);
 
-    const res = await fetch('http://localhost:3000/api/deals/' + id, {
-      headers: { Authorization: `Bearer ${'mock-access-u1'}` },
-      signal: huston.signal,
-    });
+      const res = await fetch('http://localhost:3000/api/deals/' + id, {
+        headers: { Authorization: `Bearer ${'mock-access-u1'}` },
+        signal: huston.signal,
+      });
 
-    const data = await res.json();
+      if (!res.ok) throw new Error(`Error [${res.status}] ${res.statusText}`);
 
-    this.selectedDeal.set(data);
+      const data = await res.json();
+
+      this.selectedDeal.set(data);
+    } catch (e: unknown) {
+      debugger;
+      if (e instanceof Error) this.error.set(e);
+    } finally {
+      this.loading.set(false);
+    }
   });
 
   tasks = computed(() => this.selectedDeal()?.tasks ?? []);
