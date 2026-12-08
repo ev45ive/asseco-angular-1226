@@ -85,8 +85,8 @@ export class DealsListPage {
 
   dealEffect = effect(async (onCleanup) => {
     const id = this.selectedDealId();
-
     const huston = new AbortController();
+
     onCleanup(() => huston.abort('CANCELLED'));
     try {
       this.loading.set(true);
@@ -102,7 +102,6 @@ export class DealsListPage {
 
       this.selectedDeal.set(data);
     } catch (e: unknown) {
-      debugger;
       if (e instanceof Error) this.error.set(e);
     } finally {
       this.loading.set(false);

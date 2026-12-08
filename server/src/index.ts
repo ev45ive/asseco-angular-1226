@@ -22,6 +22,13 @@ const PORT = process.env['PORT'] ?? 3000;
 app.use(cors());
 app.use(express.json());
 
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.path}`);
+  // res.on('close', () => console.log('Client Disconnected!'));
+
+  next();
+});
+
 // ─── OpenAPI / Swagger UI ─────────────────────────────
 const openapiPath = join(__dirname, '..', 'openapi.yaml');
 const openapiDoc = YAML.parse(readFileSync(openapiPath, 'utf-8'));
