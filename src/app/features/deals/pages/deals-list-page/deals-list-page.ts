@@ -26,17 +26,15 @@ import { Deal } from '../../model/deal';
       </div>
 
       <div class="grid gap-5">
-        @if (mode() == 'details') {
-          <app-deal-details [deal]="selectedDeal()" (edit)="showEditor()" />
+        @let activeMode = mode(); @let deal = selectedDeal();
+
+        @if (activeMode == 'details') {
+          <app-deal-details [deal]="deal" (edit)="showEditor()" />
 
           <app-deal-tasks-list />
-        } @else if (mode() == 'editor') {
-          <app-deal-editor
-            [deal]="selectedDeal()"
-            (cancel)="showDetails()"
-            (save)="saveDeal($event)"
-          />
-        } @else if (mode() == 'creator') {
+        } @else if (activeMode == 'editor') {
+          <app-deal-editor [deal]="deal" (cancel)="showDetails()" (save)="saveDeal($event)" />
+        } @else if (activeMode == 'creator') {
           <app-deal-editor (cancel)="showDetails()" (save)="createDeal($event)" />
         }
       </div>
@@ -47,7 +45,6 @@ export class DealsListPage {
   mode = signal<'details' | 'editor' | 'creator'>('details');
 
   deals = signal<Deal[]>(mockDeals);
-  // deals = signal<ReadonlyArray<Deal>>(mockDeals);
 
   selectedDealId = signal<Deal['id'] | undefined>(undefined);
   selectedDeal = signal<Deal | undefined>(undefined);
@@ -55,9 +52,6 @@ export class DealsListPage {
   dealEffect = effect((onCleanup) => {
     const id = this.selectedDealId();
     const deals = this.deals();
-
-    // this.mode() // fake triger!
-    // this.changeForcedTimestamp() // fake triger!
 
     const handle = setTimeout(() => {
       this.selectedDeal.set(deals.find((d) => d.id == id)!);
@@ -79,21 +73,15 @@ export class DealsListPage {
   saveDeal(draft: Deal) {
     console.log('Saving...', draft);
 
-    // Transform signal value to new changed copy:
     this.deals.update((deals) => deals.map((d) => (d.id === draft.id ? draft : d)));
-
     this.selectedDealId.set(draft.id);
-
     this.mode.set('details');
   }
 
   createDeal(draft: Deal) {
     console.log('Saving...', draft);
 
-    // draft.id = crypto.randomUUID();
-
     this.deals.update((deals) => [...deals, { ...draft, id: crypto.randomUUID() }]);
-
     this.selectedDealId.set(draft.id);
     this.mode.set('details');
   }
