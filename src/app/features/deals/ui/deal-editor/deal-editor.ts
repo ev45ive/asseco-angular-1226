@@ -29,9 +29,10 @@ export class DealEditor /* implements OnInit, OnChanges */ {
 
   ngOnInit(): void {}
 
-  ngOnChanges(changes: SimpleChanges): void {
-    this.draft.set({ ...this.deal(), tasks: [...this.deal().tasks!] });
-  }
+  // ngOnChanges(changes: SimpleChanges): void {
+  //   this.draft.set({ ...this.deal(), tasks: [...this.deal().tasks!] });
+  //   // structuredClone()
+  // }
 
   save = output<Deal>();
   cancel = output();

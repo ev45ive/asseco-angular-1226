@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DealList } from '../../ui/deal-list/deal-list';
 import { DealDetails } from '../../ui/deal-details/deal-details';
@@ -37,13 +37,31 @@ export class DealsListPage {
   mode = signal('details');
 
   deals = signal<Deal[]>(mockDeals);
-  selectedDeal = signal<Deal>(mockDeals[0]);
+
+  selectedDealId = signal<Deal['id']>('d1');
+  // selectedDeal = signal<Deal>(mockDeals[0]);
+
+  // =SUM(A1,B2)
+  selectedDeal = computed(() => {
+    this.selectedDealId(); // tracking!
+
+    // this.selectedDeal() // ERROR Error: Detected cycle in computations.
+
+    console.log('Effect');
+
+    return mockDeals[0];
+    // return this.deals().find((d) => d.id == this.selectedDealId());
+  });
+
+  tasks = computed(() => this.selectedDeal().tasks ?? []);
 
   selectDealById(id: string) {
-    const found = this.deals().find((d) => d.id == id);
-    if (found) {
-      this.selectedDeal.set(found);
-    }
+    this.selectedDealId.set(id);
+
+    // const found = this.deals().find((d) => d.id == id);
+    // if (found) {
+    //   this.selectedDeal.set(found);
+    // }
   }
 
   showEditor() {
