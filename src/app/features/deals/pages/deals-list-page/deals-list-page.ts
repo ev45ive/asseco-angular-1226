@@ -16,7 +16,7 @@ import { Deal } from '../../model/deal';
     <div class="grid sm:grid-cols-2 gap-5">
       <div class="grid gap-5">
         <app-deal-list [deals]="deals()" [(selectedId)]="selectedDealId" />
-        
+
         <!-- [selectedId]="selectedDealId()"
           (selectedIdChange)="selectDealById($event)" -->
       </div>
@@ -41,29 +41,20 @@ export class DealsListPage {
 
   deals = signal<Deal[]>(mockDeals);
 
-  selectedDealId = signal<Deal['id']>('d1');
-  selectedDeal = signal<Deal>(mockDeals[0]);
+  selectedDealId = signal<Deal['id']>();
+  selectedDeal = signal<Deal>();
 
-  // async / no return value
   dealEffect = effect((onCleanup) => {
-    const id = this.selectedDealId(); // tracking!
+    const id = this.selectedDealId();
 
     const handle = setTimeout(() => {
       this.selectedDeal.set(this.deals().find((d) => d.id == id)!);
     }, 2000 * Math.random());
+    
     onCleanup(() => clearTimeout(handle));
   });
 
-  // =SUM(A1,B2) // lazy // memoized // unsubscribes not used signals // readonly // sync
-  // selectedDeal = computed(() => {
-  //   return this.deals().find((d) => d.id == this.selectedDealId())!;
-  // });
-
   tasks = computed(() => this.selectedDeal()?.tasks ?? []);
-
-  // selectDealById(id: string) {
-  //   this.selectedDealId.set(id);
-  // }
 
   showEditor() {
     this.mode.set('editor');
