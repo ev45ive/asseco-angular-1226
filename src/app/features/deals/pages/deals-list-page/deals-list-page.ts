@@ -4,26 +4,30 @@ import { DealList } from '../../ui/deal-list/deal-list';
 import { DealDetails } from '../../ui/deal-details/deal-details';
 import { DealEditor } from '../../ui/deal-editor/deal-editor';
 import { DealTasksList } from '../../ui/deal-tasks-list/deal-tasks-list';
-import { MatAnchor } from '@angular/material/button';
+import { MatAnchor, MatFabButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { mockDeals } from '../../data/mock-deals';
 import { Deal } from '../../model/deal';
 
 @Component({
-  imports: [DealList, DealDetails, DealEditor, DealTasksList, MatAnchor],
+  imports: [DealList, DealDetails, DealEditor, DealTasksList, MatAnchor, MatFabButton, MatIcon],
   selector: 'app-deals-list-page',
   styles: ``,
   template: `
     <div class="grid sm:grid-cols-2 gap-5">
       <div class="grid gap-5">
         <app-deal-list [deals]="deals()" [(selectedId)]="selectedDealId" />
+
+        <div class="relative flex justify-end">
+          <button mat-fab class="absolute -top-10 right-5" (click)="mode.set('creator')">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
       </div>
+
       <div class="grid gap-5">
         @if (mode() == 'details') {
-          @if (selectedDeal(); as deal) {
-            <app-deal-details [deal]="deal" (edit)="showEditor()" />
-          } @else {
-            Select deal to show details
-          }
+          <app-deal-details [deal]="selectedDeal()" (edit)="showEditor()" />
 
           <app-deal-tasks-list />
         } @else if (mode() == 'editor') {
@@ -40,12 +44,12 @@ import { Deal } from '../../model/deal';
   `,
 })
 export class DealsListPage {
-  mode = signal('details');
+  mode = signal<'details' | 'editor' | 'creator'>('details');
 
   deals = signal<Deal[]>(mockDeals);
 
-  selectedDealId = signal<Deal['id'] | null>(null);
-  selectedDeal = signal<Deal | null>(null);
+  selectedDealId = signal<Deal['id'] | undefined>(undefined);
+  selectedDeal = signal<Deal | undefined>(undefined);
 
   dealEffect = effect((onCleanup) => {
     const id = this.selectedDealId();
@@ -69,6 +73,23 @@ export class DealsListPage {
 
   saveDeal(draft: Deal) {
     console.log('Saving...', draft);
+
+    for (let index in this.deals()) {
+      if (this.deals()[index].id === draft.id) {
+        this.deals()[index] = draft;
+      }
+    }
+    this.selectedDealId.set(draft.id);
+    this.mode.set('details');
+  }
+
+  createDeal(draft: Deal) {
+    console.log('Saving...', draft);
+
+    draft.id = crypto.randomUUID();
+    this.deals().push(draft);
+
+    this.selectedDealId.set(draft.id);
     this.mode.set('details');
   }
 }
