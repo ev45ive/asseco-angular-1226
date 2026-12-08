@@ -46,7 +46,7 @@ export class DealsListPage {
 
   deals = signal<Deal[]>(mockDeals);
 
-  selectedDealId = signal<Deal['id'] | undefined>(undefined);
+  selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
 
   dealEffect = effect((onCleanup) => {
