@@ -15,7 +15,10 @@ import { Deal } from '../../model/deal';
   template: `
     <div class="grid sm:grid-cols-2 gap-5">
       <div class="grid gap-5">
-        <app-deal-list [deals]="deals()" (selectedIdChange)="selectDealById($event)" />
+        <app-deal-list 
+        
+        [selectedId]="selectedDealId()"
+        [deals]="deals()" (selectedIdChange)="selectDealById($event)" />
       </div>
       <div class="grid gap-5">
         @if (mode() == 'details') {
@@ -43,10 +46,11 @@ export class DealsListPage {
 
   // async / no return value
   dealEffect = effect(() => {
-    
+    const id = this.selectedDealId(); // tracking!
+
     setTimeout(() => {
-      this.selectedDeal.set(this.deals().find((d) => d.id == this.selectedDealId())!);
-    }, 1000);
+      this.selectedDeal.set(this.deals().find((d) => d.id == id)!);
+    }, 1000 + 2000 * Math.random());
   });
 
   // =SUM(A1,B2) // lazy // memoized // unsubscribes not used signals // readonly // sync
