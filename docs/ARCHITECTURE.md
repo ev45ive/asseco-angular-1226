@@ -94,3 +94,22 @@ src/
 | `features/*/data/` | Data fetching and state management | API clients, stores, mappers |
 | `features/*/model/` | Domain types and business rules | Interfaces, enums, validation |
 | `shared/` | Domain-independent reusable code | UI primitives, directives, utilities |
+
+
+## Dependencies
+App dependencies direction
+
+- app → shared
+- core → shared
+- feature → shared
+
+- feature → core/index (InjectionToken/abstract class/@Service)
+- feature → feature/index.ts (barell)
+
+- app.routes → feature/feature.routes.ts (default)
+
+## Within a feature, typical dependencies are:
+- pages → ui, data, model
+- ui → model (and feature-local state when justified)
+- data → model
+- model → preferably pure TypeScript, no Angular dependencies

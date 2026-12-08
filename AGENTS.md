@@ -16,6 +16,12 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Do NOT use the `@HostBinding` and `@HostListener` decorators. Put host bindings inside the `host` object of the `@Component` or `@Directive` decorator instead
 - Use `NgOptimizedImage` for all static images.
   - `NgOptimizedImage` does not work for inline base64 images.
+- Generate new Angular code with the appropriate `ng generate` schematic instead of manually writing initial scaffolding, so it follows `angular.json` rules. Batch multiple generation commands when practical, then implement the generated code.
+
+## Project Structure and Imports
+
+- Before creating or changing project file structure or imports, read `docs/ARCHITECTURE.md` and follow its responsibilities and dependency boundaries.
+- Use applicable path aliases defined in `tsconfig.json` for imports, while respecting the architecture's public APIs and dependency boundaries.
 
 ## Accessibility Requirements
 
