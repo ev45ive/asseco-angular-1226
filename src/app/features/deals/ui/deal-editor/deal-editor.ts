@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, OnChanges, OnInit, output, signal, SimpleChanges } from '@angular/core';
 import { Deal } from '../../model/deal';
 import { MatAnchor } from '@angular/material/button';
 
@@ -11,8 +11,8 @@ import { MatAnchor } from '@angular/material/button';
       <input
         type="text"
         class="border p-2"
-        [value]="deal().title"
-        (change)="deal().title = $event.target.value"
+        [value]="draft()!.title"
+        (change)="draft()!.title = $event.target.value"
       />
 
       <div class="flex justify-between gap-5">
@@ -22,9 +22,17 @@ import { MatAnchor } from '@angular/material/button';
     </div>
   `,
 })
-export class DealEditor {
+export class DealEditor /* implements OnInit, OnChanges */ {
   readonly deal = input.required<Deal>();
-  
+
+  draft = signal<Deal | null>(null);
+
+  ngOnInit(): void {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.draft.set({ ...this.deal(), tasks: [...this.deal().tasks!] });
+  }
+
   save = output<Deal>();
   cancel = output();
 
