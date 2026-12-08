@@ -29,7 +29,7 @@ import { FormsModule } from '@angular/forms';
   `,
 })
 export class DealEditor /* implements OnInit, OnChanges */ {
-  readonly deal = input<Deal>();
+  readonly deal = input<Deal | null>();
 
   draft = linkedSignal<Deal>(() => {
     return { ...(this.deal() ?? EMPTY_DEAL) };

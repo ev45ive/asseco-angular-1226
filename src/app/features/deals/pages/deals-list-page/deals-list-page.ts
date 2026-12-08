@@ -16,13 +16,14 @@ import { Deal } from '../../model/deal';
     <div class="grid sm:grid-cols-2 gap-5">
       <div class="grid gap-5">
         <app-deal-list [deals]="deals()" [(selectedId)]="selectedDealId" />
-
-        <!-- [selectedId]="selectedDealId()"
-          (selectedIdChange)="selectDealById($event)" -->
       </div>
       <div class="grid gap-5">
         @if (mode() == 'details') {
-          <app-deal-details [deal]="selectedDeal()" (edit)="showEditor()" />
+          @if (selectedDeal(); as deal) {
+            <app-deal-details [deal]="deal" (edit)="showEditor()" />
+          } @else {
+            Select deal to show details
+          }
 
           <app-deal-tasks-list />
         } @else if (mode() == 'editor') {
@@ -31,6 +32,8 @@ import { Deal } from '../../model/deal';
             (cancel)="showDetails()"
             (save)="saveDeal($event)"
           />
+        } @else if (mode() == 'creator') {
+          <app-deal-editor (cancel)="showDetails()" (save)="saveDeal($event)" />
         }
       </div>
     </div>
@@ -41,8 +44,8 @@ export class DealsListPage {
 
   deals = signal<Deal[]>(mockDeals);
 
-  selectedDealId = signal<Deal['id']>();
-  selectedDeal = signal<Deal>();
+  selectedDealId = signal<Deal['id'] | null>(null);
+  selectedDeal = signal<Deal | null>(null);
 
   dealEffect = effect((onCleanup) => {
     const id = this.selectedDealId();
@@ -50,7 +53,7 @@ export class DealsListPage {
     const handle = setTimeout(() => {
       this.selectedDeal.set(this.deals().find((d) => d.id == id)!);
     }, 2000 * Math.random());
-    
+
     onCleanup(() => clearTimeout(handle));
   });
 
