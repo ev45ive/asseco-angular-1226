@@ -5,6 +5,7 @@ import {
   OnChanges,
   OnInit,
   output,
+  Provider,
   signal,
   SimpleChanges,
   viewChild,
@@ -28,6 +29,7 @@ import { MatSelect } from '@angular/material/select';
 import { ErrorStateMatcher, MatOption } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
+import { provideFormConfig } from '@core/providers/forms';
 
 @Component({
   imports: [
@@ -46,15 +48,7 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
   ],
   selector: 'app-deal-editor',
   styles: ``,
-  providers: [
-    {
-      //  injection token.
-      provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
-      useValue: {
-        appearance: 'outline',
-      } satisfies MatFormFieldDefaultOptions,
-    },
-  ],
+  // providers: [provideFormConfig()],
   template: `
     <!-- <form></form> -->
     <form class="grid gap-5 md:grid-cols-2" [formRoot]="form">

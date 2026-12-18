@@ -11,6 +11,7 @@ import { Deal } from '../../model/deal';
 import { SharedMaterial } from '@shared/index';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { provideFormConfig } from '@core/providers/forms';
 
 @Component({
   imports: [
@@ -24,6 +25,8 @@ import { MatInputModule } from '@angular/material/input';
   ],
   selector: 'app-deals-list-page',
   styles: ``,
+
+  providers: [provideFormConfig({ appearance: 'fill' })],
   template: `
     <h2 id="deals-heading" class="text-title-lg mb-5">Deals</h2>
 
@@ -39,7 +42,7 @@ import { MatInputModule } from '@angular/material/input';
         <app-deal-list [deals]="filteredDeals()" [(selectedId)]="selectedDealId">
           <ng-container deal-list-filter>
             <!-- ------------- -->
-            <mat-form-field appearance="outline" class="w-full">
+            <mat-form-field class="w-full">
               <mat-label>Filter deals</mat-label>
               <input
                 #filterInput
