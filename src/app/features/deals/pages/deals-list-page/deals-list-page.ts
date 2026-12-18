@@ -120,18 +120,21 @@ export class DealsListPage {
   dealsAPI = inject(DealsAPI);
 
   loadingDeals = effect(async (onCleanup) => {
-    const sub = this.dealsAPI
-      .fetchDeals()
-      .pipe(
-        tap({
-          subscribe: () => this.loading.set(true),
-          finalize: () => this.loading.set(false),
-        }),
-      )
-      .subscribe({
-        next: (deals) => this.deals.set(deals),
-        // error: (error) => console.log(error),
-      });
+    // Recipe
+    const recipeForDeals = this.dealsAPI.fetchDeals().pipe(
+      tap({
+        subscribe: () => this.loading.set(true),
+        finalize: () => this.loading.set(false),
+      }),
+    );
+
+    // Cooking
+    const sub = recipeForDeals.subscribe({
+      next: (deals) => this.deals.set(deals),
+      error: (error) => this.error.set(error),
+    });
+
+    // Abort
     onCleanup(() => sub.unsubscribe());
   });
 
