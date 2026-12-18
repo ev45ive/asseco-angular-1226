@@ -2,8 +2,9 @@ import { computed, inject, Service, Signal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { DealsAPI } from '@core/api/deals-api';
 import { components } from '@core/model/api.model';
-import { tap } from 'rxjs';
+import { tap, throwError } from 'rxjs';
 import { Deal } from '../model/deal';
+import { dealSchema } from '../model/deal.schema';
 
 type DealsById = Readonly<Record<Deal['id'], Deal>>;
 type Contact = Required<components['schemas']['Contact']>;
@@ -40,7 +41,12 @@ export class DealsStore {
   }
 
   saveDeal(draft: Deal) {
-    return this.dealsAPI.saveDeal(draft.id, draft).pipe(
+    const parsed = dealSchema.safeParse(draft);
+    if (!parsed.success) {
+      return throwError(() => parsed.error);
+    }
+
+    return this.dealsAPI.saveDeal(parsed.data.id, parsed.data).pipe(
       tap((saved) => {
         this.upsertDeal(saved);
         this.dealsResource.reload();
@@ -84,6 +90,11 @@ export class DealsStore {
   }
 
   createDeal(draft: Deal) {
-    console.log('Saving...', draft);
+    const parsed = dealSchema.safeParse(draft);
+    if (!parsed.success) {
+      throw parsed.error;
+    }
+
+    console.log('Saving...', parsed.data);
   }
 }

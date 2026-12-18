@@ -17,7 +17,8 @@ import { firstValueFrom } from 'rxjs';
 import { Deal } from '../../model/deal';
 import { MatAnchor } from '@angular/material/button';
 import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
-import { form, minLength, required, FormField, applyEach, FormRoot } from '@angular/forms/signals';
+import { form, FormField, FormRoot, validateStandardSchema } from '@angular/forms/signals';
+import { dealSchema } from '@feature/deals/model/deal.schema';
 import { Task } from '@feature/deals/model/task';
 import {
   MAT_FORM_FIELD_DEFAULT_OPTIONS,
@@ -157,12 +158,7 @@ export class DealEditor /* implements HasUnsavedChanges */ {
   form = form(
     this.draft,
     (schema) => {
-      required(schema.title, { message: 'Title is required' });
-      minLength(schema.title, 3, { message: 'Title too short' });
-
-      applyEach(schema.tasks, (task) => {
-        required(task.title);
-      });
+      validateStandardSchema(schema, dealSchema);
     },
     {
       submission: {
