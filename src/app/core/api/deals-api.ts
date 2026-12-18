@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, inject, Injectable, Service } from '@angular/core';
 import { components, paths } from '@core/model/api.model';
 import { Deal } from '@feature/deals/model/deal';
-import { map, tap } from 'rxjs';
+import { delayWhen, map, Observable, pipe, switchMap, tap } from 'rxjs';
 
 // @Injectable({providedIn:'root'}) // Shared singleton
 
@@ -42,10 +42,28 @@ export class DealsAPI {
     type APIDealPath = paths['/deals/{dealId}']['get'];
     type APIDealResponse = APIDealPath['responses']['200']['content']['application/json'];
 
-    return this.http
-      .get<Required<APIDealResponse>>(this.API_URL + `/deals/${id}`, {
-        headers: { ...this.auth.getAuthHeaders() },
-      })
-      .pipe(map(this.transformDeal));
+    return (
+      this.http
+        .get<Required<APIDealResponse>>(this.API_URL + `/deals/${id}`, {
+          headers: { ...this.auth.getAuthHeaders() },
+        })
+        //   .pipe(map(this.transformDeal));
+        .pipe(
+          switchMap((deal) => {
+            return this.fetchContactById(deal.contactId).pipe(
+              map((contact) => {
+                return { ...deal, contactName: `${contact.firstName} ${contact.lastName}` };
+              }),
+            );
+          }),
+        )
+    );
+  }
+  fetchContactById(id: string) {
+    return this.http.get<Contact>(this.API_URL + '/contacts/' + id, {
+      headers: { ...this.auth.getAuthHeaders() },
+    });
   }
 }
+
+type Contact = Required<components['schemas']['Contact']>;
