@@ -28,16 +28,9 @@ export class DealsStore {
     defaultValue: [],
   });
 
-  // Comopnent local instances
-  getDealResource = (id: Signal<Deal['id'] | undefined>) =>
-    rxResource({
-      params: () => {
-        return id() ? { id: id()! } : undefined;
-      },
-      stream: ({ params }) => {
-        return this.dealsAPI.fetchDeal(params.id).pipe(tap((deal) => this.upsertDeal(deal)));
-      },
-    });
+  loadDeal(id: Deal['id']) {
+    return this.dealsAPI.fetchDeal(id).pipe(tap((deal) => this.upsertDeal(deal)));
+  }
 
   selectDealById(id: Signal<Deal['id'] | undefined>) {
     return computed(() => {
@@ -47,10 +40,12 @@ export class DealsStore {
   }
 
   saveDeal(draft: Deal) {
-    this.dealsAPI.saveDeal(draft.id, draft).subscribe((saved) => {
-      this.upsertDeal(saved);
-      this.dealsResource.reload();
-    });
+    return this.dealsAPI.saveDeal(draft.id, draft).pipe(
+      tap((saved) => {
+        this.upsertDeal(saved);
+        this.dealsResource.reload();
+      }),
+    );
   }
 
   // Contact entity cache, updated immutably on load

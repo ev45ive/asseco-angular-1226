@@ -1,13 +1,14 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { SharedUI } from '@shared/ui';
-import { Deal, DealStage } from '../../model/deal';
+import { Deal } from '../../model/deal';
 import { DealStageLabel } from '@feature/deals/model/deal-stage-config';
 import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
 import { DealsStore } from '@feature/deals/data/deals.store';
 
 @Component({
-  imports: [CurrencyPipe, SharedUI, DealStageBadge],
+  imports: [CurrencyPipe, SharedUI, DealStageBadge, RouterLink],
   selector: 'app-deal-details',
   template: `
     @if (deal(); as deal) {
@@ -43,7 +44,7 @@ import { DealsStore } from '@feature/deals/data/deals.store';
         </info-grid>
 
         <div class="flex items-center gap-2" role="">
-          <button matButton="filled" type="button" (click)="onEdit()">Edit</button>
+          <button matButton="filled" type="button" [routerLink]="['edit']">Edit</button>
         </div>
       </ui-card>
     } @else {
@@ -53,20 +54,13 @@ import { DealsStore } from '@feature/deals/data/deals.store';
   host: { class: 'block' },
 })
 export class DealDetails {
-  readonly deal = input<Deal>();
-
-  edit = output<Deal['id']>();
+  readonly dealId = input.required<Deal['id']>();
 
   private readonly store = inject(DealsStore);
+
+  readonly deal = this.store.selectDealById(this.dealId);
 
   contactId = computed(() => this.deal()?.contactId);
   contactResource = this.store.getContactResource(this.contactId);
   contactName = this.store.selectContactName(this.contactId);
-
-
-  onEdit(): void {
-    const id = this.deal()?.id;
-
-    id && this.edit.emit(id);
-  }
 }

@@ -5,15 +5,15 @@ import {
   InjectionToken,
   input,
   linkedSignal,
-  OnChanges,
-  OnInit,
   output,
   Provider,
   signal,
-  SimpleChanges,
+  untracked,
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { Deal } from '../../model/deal';
 import { MatAnchor } from '@angular/material/button';
 import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
@@ -124,25 +124,34 @@ export class DealEditor /* implements HasUnsavedChanges */ {
   readonly stages = DEAL_STAGES;
   readonly stageLabels = DealStageLabel;
 
+  private saved = false;
+
   hasUnsavedChanges() {
-    return !!this.form().touched();
+    return !this.saved && !!this.form().touched();
   }
 
-  readonly deal = input<Deal>(EMPTY_DEAL);
+  // Undefined for the creator route (/deals/new)
+  readonly dealId = input<Deal['id']>();
 
   private readonly store = inject(DealsStore);
+  private readonly router = inject(Router);
 
-  contactId = computed(() => this.deal().contactId);
+  readonly deal = this.store.selectDealById(this.dealId);
+
+  contactId = computed(() => this.deal()?.contactId);
   contactResource = this.store.getContactResource(this.contactId);
   contactName = this.store.selectContactName(this.contactId);
 
-
-  draft = linkedSignal<Deal & { tasks: Task[] }>(() => {
-    return {
-      // ...EMPTY_DEAL,
-      ...this.deal(),
-      tasks: [...(this.deal()?.tasks ?? [])],
-    };
+  // Re-seeded only when the route's dealId changes, so cache refreshes don't wipe in-progress edits
+  draft = linkedSignal<Deal['id'] | undefined, Deal & { tasks: Task[] }>({
+    source: this.dealId,
+    computation: (id) => {
+      const deal = (id && untracked(() => this.store.dealsById()[id])) || EMPTY_DEAL;
+      return {
+        ...deal,
+        tasks: [...(deal.tasks ?? [])],
+      };
+    },
   });
 
   form = form(
@@ -161,7 +170,9 @@ export class DealEditor /* implements HasUnsavedChanges */ {
           const draft = { ...this.draft() };
 
           if (draft.id) {
-            this.store.saveDeal(draft);
+            await firstValueFrom(this.store.saveDeal(draft));
+            this.saved = true;
+            this.router.navigate(['/deals', draft.id]);
           } else {
             this.store.createDeal(draft);
           }
@@ -172,10 +183,9 @@ export class DealEditor /* implements HasUnsavedChanges */ {
     },
   );
 
-  cancel = output();
-
   onCancel() {
-    this.cancel.emit();
+    const id = this.dealId();
+    this.router.navigate(id ? ['/deals', id] : ['/deals']);
   }
 }
 

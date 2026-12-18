@@ -1,8 +1,6 @@
-import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { DealList } from '../../ui/deal-list/deal-list';
-import { DealDetails } from '../../ui/deal-details/deal-details';
-import { DealEditor, HasUnsavedChanges } from '../../ui/deal-editor/deal-editor';
 import { DealTasksList } from '../../ui/deal-tasks-list/deal-tasks-list';
 import { MatAnchor, MatFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -22,8 +20,6 @@ import { DealsStore } from '@feature/deals/data/deals.store';
 @Component({
   imports: [
     DealList,
-    DealDetails,
-    DealEditor,
     DealTasksList,
     FormsModule,
     SharedMaterial,
@@ -31,6 +27,8 @@ import { DealsStore } from '@feature/deals/data/deals.store';
     MatInputModule,
     UiCard,
     HlmSkeleton,
+    RouterLink,
+    RouterOutlet,
   ],
   selector: 'app-deals-list-page',
   styles: ``,
@@ -49,11 +47,7 @@ import { DealsStore } from '@feature/deals/data/deals.store';
 
     <div class="grid md:grid-cols-[300px_1fr] gap-md">
       <div class="grid gap-md">
-        <app-deal-list
-          [deals]="dealsResource.value()"
-          [selectedId]="selectedDealId()"
-          (selectedIdChange)="selectDealById($event)"
-        >
+        <app-deal-list [deals]="dealsResource.value()">
           <ng-container deal-list-filter>
             <!-- ------------- -->
             <mat-form-field class="w-full">
@@ -62,64 +56,23 @@ import { DealsStore } from '@feature/deals/data/deals.store';
             </mat-form-field>
             <!-- ------------- -->
             <div class="relative flex justify-end h-0">
-              <button
-                matFab
-                class="scale-80 absolute bottom-15 right-2"
-                (click)="mode.set('creator')"
-              >
+              <a matFab class="scale-80 absolute bottom-15 right-2" aria-label="New deal" [routerLink]="['new']">
                 <mat-icon>add</mat-icon>
-              </button>
+              </a>
             </div>
           </ng-container>
         </app-deal-list>
       </div>
 
       <div class="grid gap-5 content-stretch items-start">
-        @let activeMode = mode();
-        @let deal = selectedDeal();
-
-        @if (dealResource.isLoading()) {
-          <ui-card>
-            <hlm-skeleton class="bg-surface p-2"></hlm-skeleton>
-            <hlm-skeleton class="bg-surface p-2 h-30 "></hlm-skeleton>
-          </ui-card>
-        } @else {
-          @if (activeMode == 'details') {
-            <app-deal-details [deal]="deal" (edit)="showEditor()" />
-          } @else if (activeMode == 'editor' && deal) {
-            <app-deal-editor #editorRef [deal]="deal" (cancel)="showDetails()" />
-          } @else if (activeMode == 'creator') {
-            <app-deal-editor #editorRef (cancel)="showDetails()" />
-          }
-        }
+        <router-outlet />
       </div>
     </div>
   `,
 })
 export class DealsListPage {
-  mode = signal<'details' | 'editor' | 'creator'>('details');
-  editorRef = viewChild(HasUnsavedChanges);
-
-  selectedDealId = signal<Deal['id'] | undefined>('d1');
-
-  selectDealById(id?: Deal['id'] | null) {
-    if (this.editorRef()?.hasUnsavedChanges()) return;
-    if (id) this.selectedDealId.set(id);
-  }
-
   store = inject(DealsStore);
 
   filter = this.store.filter;
   dealsResource = this.store.dealsResource;
-
-  dealResource = this.store.getDealResource(this.selectedDealId);
-  selectedDeal = this.store.selectDealById(this.selectedDealId);
-
-  showEditor() {
-    this.mode.set('editor');
-  }
-
-  showDetails() {
-    this.mode.set('details');
-  }
 }

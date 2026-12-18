@@ -1,4 +1,4 @@
-import { Component, input, model, output } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { Deal } from '@feature/deals/model/deal';
 import { DealListItem } from '../deal-list-item/deal-list-item';
 
@@ -14,11 +14,7 @@ import { DealListItem } from '../deal-list-item/deal-list-item';
         <ul class="grid gap-1" aria-label="Deals">
           @for (deal of deals(); track deal.id) {
             <li>
-              <app-deal-list-item
-                [deal]="deal"
-                [selected]="selectedId() === deal.id"
-                (select)="selectedIdChange.emit($event)"
-              />
+              <app-deal-list-item [deal]="deal" />
             </li>
           } @empty {
             <li class="p-3 text-body-sm text-on-surface-variant">No deals found.</li>
@@ -30,6 +26,4 @@ import { DealListItem } from '../deal-list-item/deal-list-item';
 })
 export class DealList {
   deals = input<Deal[]>([]);
-  selectedId = input<Deal['id'] | null>();
-  selectedIdChange = output<Deal['id'] | null>();
 }
