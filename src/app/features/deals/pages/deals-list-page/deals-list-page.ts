@@ -120,7 +120,6 @@ export class DealsListPage {
   dealsAPI = inject(DealsAPI);
 
   loadingDeals = effect(async (onCleanup) => {
-    // Recipe
     const recipeForDeals = this.dealsAPI.fetchDeals().pipe(
       tap({
         subscribe: () => this.loading.set(true),
@@ -128,40 +127,24 @@ export class DealsListPage {
       }),
     );
 
-    // Cooking
     const sub = recipeForDeals.subscribe({
       next: (deals) => this.deals.set(deals),
       error: (error) => this.error.set(error),
     });
 
-    // Abort
     onCleanup(() => sub.unsubscribe());
   });
 
   dealEffect = effect(async (onCleanup) => {
     const id = this.selectedDealId();
+    if (!id) return;
 
-    const huston = new AbortController();
+    const sub = this.dealsAPI.fetchDeal(id).subscribe({
+      next: (deal) => this.selectedDeal.set(deal),
+      error: (error) => this.error.set(error),
+    });
 
-    onCleanup(() => huston.abort('CANCELLED'));
-    try {
-      this.loading.set(true);
-
-      const res = await fetch('http://localhost:3000/api/deals/' + id, {
-        headers: { Authorization: `Bearer ${'mock-access-u1'}` },
-        signal: huston.signal,
-      });
-
-      if (!res.ok) throw new Error(`Error [${res.status}] ${res.statusText}`);
-
-      const data = await res.json();
-
-      this.selectedDeal.set(data);
-    } catch (e: unknown) {
-      if (e instanceof Error) this.error.set(e);
-    } finally {
-      this.loading.set(false);
-    }
+    onCleanup(() => sub.unsubscribe());
   });
 
   tasks = computed(() => this.selectedDeal()?.tasks ?? []);

@@ -1,34 +1,51 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, inject, Injectable, Service } from '@angular/core';
-import { paths } from '@core/model/api.model';
+import { components, paths } from '@core/model/api.model';
 import { Deal } from '@feature/deals/model/deal';
 import { map, tap } from 'rxjs';
-
-type APIDealPath = paths['/deals']['get'];
-type APIDealResponse = APIDealPath['responses']['200']['content']['application/json'];
 
 // @Injectable({providedIn:'root'}) // Shared singleton
 
 @Service()
+export class Auth {
+  getAuthHeaders() {
+    return { Authorization: `Bearer ${'mock-access-u1'}` };
+  }
+}
+
+@Service()
 export class DealsAPI {
   http = inject(HttpClient);
+  auth = inject(Auth);
+
+  API_URL = 'http://localhost:3000/api';
+
+  transformDeal = (deal: components['schemas']['Deal']): Deal => {
+    return { ...deal, contactName: '??' } as Deal;
+  };
 
   fetchDeals() {
-    // Unicast Observable - LAZY - RECIPE - 1-1
+    type APIDealsPath = paths['/deals']['get'];
+    type APIDealResponse = APIDealsPath['responses']['200']['content']['application/json'];
+
     return this.http
-      .get<Required<APIDealResponse>>(
-        'http://localhost:3000/api' + ('/deals' satisfies keyof paths),
-        {
-          headers: { Authorization: `Bearer ${'mock-access-u1'}` },
-        },
-      )
+      .get<Required<APIDealResponse>>(this.API_URL + ('/deals' satisfies keyof paths), {
+        headers: { ...this.auth.getAuthHeaders() },
+      })
       .pipe(
         map((resp) => resp.items),
-        map((items) =>
-          items.map((deal) => {
-            return { ...deal, contactName: '??' } as Deal;
-          }),
-        ),
+        map((items) => items.map(this.transformDeal)),
       );
+  }
+
+  fetchDeal(id: string) {
+    type APIDealPath = paths['/deals/{dealId}']['get'];
+    type APIDealResponse = APIDealPath['responses']['200']['content']['application/json'];
+
+    return this.http
+      .get<Required<APIDealResponse>>(this.API_URL + `/deals/${id}`, {
+        headers: { ...this.auth.getAuthHeaders() },
+      })
+      .pipe(map(this.transformDeal));
   }
 }
