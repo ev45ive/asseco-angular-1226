@@ -58,7 +58,6 @@ import { provideFormConfig } from '@core/providers/forms';
           matInput
           type="text"
           [formField]="form.title"
-          [errorStateMatcher]="titleErrorMatcher"
         />
         <mat-hint align="end">{{ form.title().value()?.length }} / 100</mat-hint>
         <mat-error>

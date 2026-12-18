@@ -1,4 +1,5 @@
 import { inject, Provider } from '@angular/core';
+import { ErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@angular/material/core';
 import {
   MatFormFieldDefaultOptions,
   MAT_FORM_FIELD_DEFAULT_OPTIONS,
@@ -26,6 +27,12 @@ export function provideFormConfig(config?: MatFormFieldDefaultOptions): Provider
           ...config,
         } satisfies MatFormFieldDefaultOptions;
       },
+    },
+    ShowOnDirtyErrorStateMatcher, // Local Singleton
+    {
+      // useClass: ShowOnDirtyErrorStateMatcher, // new Instance
+      provide: ErrorStateMatcher,
+      useExisting: ShowOnDirtyErrorStateMatcher, // reuse Instance
     },
   ];
 }
