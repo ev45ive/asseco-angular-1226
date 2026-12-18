@@ -33,8 +33,7 @@ import { ErrorStateMatcher, MatOption } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
 import { provideFormConfig } from '@core/providers/forms';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { DealsAPI } from '@core/api/deals-api';
+import { DealsStore } from '@feature/deals/data/deals.store';
 
 export interface HasUnsavedChanges {
   hasUnsavedChanges(): boolean;
@@ -131,20 +130,12 @@ export class DealEditor /* implements HasUnsavedChanges */ {
 
   readonly deal = input<Deal>(EMPTY_DEAL);
 
-  api = inject(DealsAPI);
+  private readonly store = inject(DealsStore);
 
-  contactResource = rxResource({
-    params: () => this.deal().contactId,
-    stream: ({ params }) => {
-      return this.api.fetchContactById(params);
-    },
-  });
-  contactName = computed(() => {
-    const contact = this.contactResource.value();
-    if (!contact) return ' No info ';
+  contactId = computed(() => this.deal().contactId);
+  contactResource = this.store.getContactResource(this.contactId);
+  contactName = this.store.selectContactName(this.contactId);
 
-    return `${contact.firstName} ${contact.lastName}`;
-  });
 
   draft = linkedSignal<Deal & { tasks: Task[] }>(() => {
     return {
@@ -167,9 +158,13 @@ export class DealEditor /* implements HasUnsavedChanges */ {
     {
       submission: {
         action: async (field, detail) => {
-          this.save.emit({
-            ...this.draft(),
-          });
+          const draft = { ...this.draft() };
+
+          if (draft.id) {
+            this.store.saveDeal(draft);
+          } else {
+            this.store.createDeal(draft);
+          }
 
           return null;
         },
@@ -177,7 +172,6 @@ export class DealEditor /* implements HasUnsavedChanges */ {
     },
   );
 
-  save = output<Deal>();
   cancel = output();
 
   onCancel() {

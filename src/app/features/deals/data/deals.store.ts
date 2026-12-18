@@ -1,10 +1,13 @@
 import { computed, inject, Service, Signal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { DealsAPI } from '@core/api/deals-api';
+import { components } from '@core/model/api.model';
 import { tap } from 'rxjs';
 import { Deal } from '../model/deal';
 
 type DealsById = Readonly<Record<Deal['id'], Deal>>;
+type Contact = Required<components['schemas']['Contact']>;
+type ContactsById = Readonly<Record<Contact['id'], Contact>>;
 
 @Service()
 export class DealsStore {
@@ -48,6 +51,30 @@ export class DealsStore {
       this.upsertDeal(saved);
       this.dealsResource.reload();
     });
+  }
+
+  // Contact entity cache, updated immutably on load
+  private readonly contactsCache = signal<ContactsById>({});
+  readonly contactsById = this.contactsCache.asReadonly();
+
+  // Component local instances
+  getContactResource = (id: Signal<Contact['id'] | undefined>) =>
+    rxResource({
+      params: () => (id() ? { id: id()! } : undefined),
+      stream: ({ params }) =>
+        this.dealsAPI.fetchContactById(params.id).pipe(tap((contact) => this.upsertContact(contact))),
+    });
+
+  selectContactName(id: Signal<Contact['id'] | undefined>) {
+    return computed(() => {
+      const key = id();
+      const contact = key ? this.contactsById()[key] : undefined;
+      return contact ? `${contact.firstName} ${contact.lastName}` : ' No info ';
+    });
+  }
+
+  private upsertContact(contact: Contact) {
+    this.contactsCache.update((cache) => ({ ...cache, [contact.id]: contact }));
   }
 
   private upsertDeal(deal: Deal) {

@@ -4,8 +4,7 @@ import { SharedUI } from '@shared/ui';
 import { Deal, DealStage } from '../../model/deal';
 import { DealStageLabel } from '@feature/deals/model/deal-stage-config';
 import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { DealsAPI } from '@core/api/deals-api';
+import { DealsStore } from '@feature/deals/data/deals.store';
 
 @Component({
   imports: [CurrencyPipe, SharedUI, DealStageBadge],
@@ -58,20 +57,12 @@ export class DealDetails {
 
   edit = output<Deal['id']>();
 
-  api = inject(DealsAPI);
+  private readonly store = inject(DealsStore);
 
-  contactResource = rxResource({
-    params: () => this.deal()?.contactId,
-    stream: ({ params }) => {
-      return this.api.fetchContactById(params);
-    },
-  });
-  contactName = computed(() => {
-    const contact = this.contactResource.value();
-    if (!contact) return ' No info ';
+  contactId = computed(() => this.deal()?.contactId);
+  contactResource = this.store.getContactResource(this.contactId);
+  contactName = this.store.selectContactName(this.contactId);
 
-    return `${contact.firstName} ${contact.lastName}`;
-  });
 
   onEdit(): void {
     const id = this.deal()?.id;

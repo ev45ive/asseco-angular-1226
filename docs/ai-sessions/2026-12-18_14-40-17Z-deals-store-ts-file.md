@@ -1313,3 +1313,1133 @@ The cache is implemented, and I verified it on the running app at `http://localh
 3. Clicked Cancel. The details panel showed "EDITED", served from the cache.
 
 I did not add unit tests, since the deals feature has no existing spec files and the change is covered by the manual run. Nothing has been committed.
+
+---
+
+_**User (2026-12-18 14:49:01Z)**_
+
+[deals.store.ts](file:///c%3A/Projects/asseco-angular-1226/src/app/features/deals/data/deals.store.ts) add contact entity store and update [deal-details.ts](file:///c%3A/Projects/asseco-angular-1226/src/app/features/deals/ui/deal-details/deal-details.ts) and [deal-editor.ts](file:///c%3A/Projects/asseco-angular-1226/src/app/features/deals/ui/deal-editor/deal-editor.ts) to use store for values and deal update
+
+---
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:04Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm going to read the two UI files and check the current state of the store. I also want to look at the contacts API, including fetchContactById in DealsAPI and the Contact type, and see whether a contacts list endpoint already exists in the api model.
+</details></think>
+
+I'll read the two UI components and the current store before changing anything.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:04Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="view"><details>
+<summary>Tool use: **view**</summary>
+
+view the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts.
+
+**Input:**
+
+- path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts`
+
+**Result:**
+
+```
+import { Component, computed, inject, input, output } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { SharedUI } from '@shared/ui';
+import { Deal, DealStage } from '../../model/deal';
+import { DealStageLabel } from '@feature/deals/model/deal-stage-config';
+import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { DealsAPI } from '@core/api/deals-api';
+
+@Component({
+  imports: [CurrencyPipe, SharedUI, DealStageBadge],
+  selector: 'app-deal-details',
+  template: `
+    @if (deal(); as deal) {
+      <ui-card class="h-full content-start">
+        <div class="flex">
+          <div class="min-w-0 flex-1">
+            <h3 class="text-title-md" [title]="deal.title">{{ deal.title }}</h3>
+            <p class="text-body-sm text-on-surface-variant">{{ deal.description }}</p>
+          </div>
+          <deal-stage-badge [stage]="deal.stage" />
+        </div>
+
+        <info-grid>
+          <info-grid-item label="Value" [value]="deal.value | currency: 'USD'" />
+          <info-grid-item label="Contact">
+            @if (contactResource.isLoading()) {
+              Loading contact ..
+            } @else {
+              <a href="#" class="underline">{{ contactName() }}</a>
+            }
+          </info-grid-item>
+          <info-grid-item>
+            <span info-grid-item-label> Public </span>
+            <div
+              [class]="{
+                'text-red-500': deal.public,
+                'text-green-500': !deal.public,
+              }"
+            >
+              {{ deal.public ? 'Yes' : 'No' }}
+            </div>
+          </info-grid-item>
+        </info-grid>
+
+        <div class="flex items-center gap-2" role="">
+          <button matButton="filled" type="button" (click)="onEdit()">Edit</button>
+        </div>
+      </ui-card>
+    } @else {
+      <div class="grid gap-5">Select deal to show details</div>
+    }
+  `
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:04Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="view"><details>
+<summary>Tool use: **view**</summary>
+
+view the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts.
+
+**Input:**
+
+- path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts`
+- view_range: `[1,120]`
+
+**Result:**
+
+```
+import {
+  Component,
+  computed,
+  inject,
+  InjectionToken,
+  input,
+  linkedSignal,
+  OnChanges,
+  OnInit,
+  output,
+  Provider,
+  signal,
+  SimpleChanges,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
+import { Deal } from '../../model/deal';
+import { MatAnchor } from '@angular/material/button';
+import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
+import { form, minLength, required, FormField, applyEach, FormRoot } from '@angular/forms/signals';
+import { Task } from '@feature/deals/model/task';
+import {
+  MAT_FORM_FIELD_DEFAULT_OPTIONS,
+  MatError,
+  MatFormField,
+  MatFormFieldDefaultOptions,
+  MatHint,
+  MatLabel,
+} from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
+import { ErrorStateMatcher, MatOption } from '@angular/material/core';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
+import { provideFormConfig } from '@core/providers/forms';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { DealsAPI } from '@core/api/deals-api';
+
+export interface HasUnsavedChanges {
+  hasUnsavedChanges(): boolean;
+}
+export const HasUnsavedChanges = new InjectionToken<HasUnsavedChanges>('HasUnsavedChanges');
+
+@Component({
+  imports: [
+    MatAnchor,
+    FormsModule,
+    FormField,
+    MatFormField,
+    MatLabel,
+    MatHint,
+    MatError,
+    MatInput,
+    MatSelect,
+    MatOption,
+    MatCheckbox,
+    FormRoot,
+  ],
+  selector: 'app-deal-editor',
+  styles: ``,
+  // providers: [provideFormConfig()],
+  template: `
+    <!-- <form></form> -->
+    <form class="grid gap-5 md:grid-cols-2" [formRoot]="form">
+      <mat-form-field class="w-full col-span-full">
+        <mat-label>Title</mat-label>
+        <input matInput type="text" [formField]="form.title" />
+        <mat-hint align="end">{{ form.title().value()?.length }} / 100</mat-hint>
+        <mat-error>
+  
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:04Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="grep"><details>
+<summary>Tool use: **grep**</summary>
+
+Contact
+
+**Input:**
+
+- -n: `true`
+- head_limit: `40`
+- output_mode: `content`
+- paths: `["src/app/core/model/api.model.ts"]`
+- pattern: `Contact`
+
+**Result:**
+
+```
+src/app/core/model/api.model.ts:169:                        "application/json": components["schemas"]["ContactSearchResponse"];
+src/app/core/model/api.model.ts:241:                /** @description Contact details */
+src/app/core/model/api.model.ts:247:                        "application/json": components["schemas"]["Contact"];
+src/app/core/model/api.model.ts:250:                /** @description Contact not found */
+src/app/core/model/api.model.ts:529:        Contact: {
+src/app/core/model/api.model.ts:544:        ContactSearchResponse: {
+src/app/core/model/api.model.ts:545:            contacts?: components["schemas"]["PagingObject_Contact"];
+src/app/core/model/api.model.ts:547:        PagingObject_Contact: {
+src/app/core/model/api.model.ts:548:            items?: components["schemas"]["Contact"][];
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:15Z)**_
+
+<think><details><summary>Thought Process</summary>
+I need the Contact schema and the /contacts endpoints, so I'll pull up the API model around lines 150-260 and 525-560. The store file is only 68 lines and I already know it, so I can skip that. I'm also wondering whether there's a mock API like msw, but I don't think I need it.
+
+I'm weighing whether the contact store belongs inside deals.store.ts, since the user tagged that file and the contact model is used by the deals components, even though the architecture doc suggests domain stores live in their own feature. I'm leaning toward adding it to deals.store.ts and noting that choice.
+
+I'm looking at how to expose contact names from the store, and I'm thinking the components should get loading state the same way the deal resource does, so the contact lookup stays consistent with existing code.
+
+I'm settling the deal-details side first: the contact ID will come from a computed signal on the deal input, passed into the store so the contact name is read from there. For the editor, I'll have it call the store's save method directly on submit and drop the `save` output and the page binding, and switch its contact lookup over to the store as well.
+
+I'm going to make the editor call the store's save method directly on submit, drop the `save` output and the page binding, and move its contact lookup over to the store. The `api` injection in both components goes away since the store now covers it. One thing I still need to sort out is the creator mode case, where the editor has an empty deal id and the save would go to the wrong endpoint.
+
+I'm deciding how to handle creator mode: the editor has no deal id yet, so saving should go to a create path rather than the update endpoint. I'll route the submit to the store's save when there's an existing id, and to its create method otherwise.
+
+I'm checking the Contact type, which comes from the generated API schema, and I'm wondering whether a contacts feature already exists or whether the store should sit alongside the deals data. I'll also need to decide where `fetchContactById` should live, since it currently sits on the DealsAPI.
+
+I'm going to check whether a features/contacts folder already exists by globbing src/app/features/*, and I'll look at the Contact schema while I'm there.
+</details></think>
+
+Both components fetch contacts directly through `DealsAPI`. Before designing the contact store, I need the `Contact` schema and to check whether a contacts feature folder already exists.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:15Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="view"><details>
+<summary>Tool use: **view**</summary>
+
+view the file at C:\Projects\asseco-angular-1226\src\app\core\model\api.model.ts.
+
+**Input:**
+
+- path: `C:\Projects\asseco-angular-1226\src\app\core\model\api.model.ts`
+- view_range: `[526,545]`
+
+**Result:**
+
+```
+            email?: string;
+            name?: string;
+        };
+        Contact: {
+            id?: string;
+            firstName?: string;
+            lastName?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            company?: string;
+            /** @enum {string} */
+            status?: "lead" | "prospect" | "customer" | "churned";
+            avatarUrl?: string;
+            notes?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        ContactSearchResponse: {
+            contacts?: components["schemas"]["PagingObject_Contact"];
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:15Z)**_
+
+<tool-use data-tool-type="search" data-tool-name="glob"><details>
+<summary>Tool use: **glob**</summary>
+
+src/app/features/*/**/*.ts
+
+**Input:**
+
+- paths: `["src/app/features"]`
+- pattern: `src/app/features/*/**/*.ts`
+
+**Result:**
+
+```
+src/app/features\deals\deals.routes.ts
+src/app/features\deals\model\task.ts
+src/app/features\deals\data\mock-deals.ts
+src/app/features\deals\model\deal.ts
+src/app/features\deals\model\deal-stage-config.ts
+src/app/features\deals\data\deals.store.ts
+src/app/features\deals\pages\deals-list-page\deals-list-page.ts
+src/app/features\deals\ui\deal-list\deal-list.ts
+src/app/features\deals\ui\deal-details\deal-details.ts
+src/app/features\deals\ui\deal-list-item\deal-list-item.ts
+src/app/features\deals\ui\deal-editor\deal-editor.ts
+src/app/features\deals\ui\deal-tasks-list\deal-tasks-list.ts
+src/app/features\deals\ui\deal-stage-badge\deal-stage-badge.ts
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:24Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm leaving the contacts feature out of scope and adding a contact store to deals.store.ts. The `Contact` type is currently a non-exported local in deals-api.ts, so I'm weighing whether to export it or define a `Required<...>` version in the store, since an optional `id` would cause trouble as a Record key.
+
+I'm going to add the contact store section to the deals store, with a cache signal and a resource getter for fetching a contact by id.
+
+I'm setting up the contact cache and a resource getter that fetches a contact by id and stores it. A `selectContactName` computed then turns the cached contact into a display name, falling back to "No info" while it's unloaded.
+
+I'm making the contact upsert keep the cache up to date, relying on the Required id as a string key. I'm also noting that the deal details and editor would each trigger a fetch, which I could avoid with a cache check, but I'll keep it simple for now. Next I'm wiring the editor's contact id to the deal input.
+
+I'm switching the deal details and editor over to the store: `selectContactName` and `getContactResource` will take the contact id, with the id computed declared before them so initialization order holds. I'll drop the API and the unused `rxResource`, `DealsAPI` and `computed` imports from deal-details, and confirm the store is already provided at root, since the page injects it.
+</details></think>
+
+There is no contacts feature folder, so per your request the contact store goes into `deals.store.ts` alongside the deal store. I'll add the `Contact` type import and the contact cache, loader, and name selector.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:24Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts`
+
+```diff
+-import { DealsAPI } from '@core/api/deals-api';
+-import { tap } from 'rxjs';
+-import { Deal } from '../model/deal';
+-
+-type DealsById = Readonly<Record<Deal['id'], Deal>>;
++import { DealsAPI } from '@core/api/deals-api';
++import { components } from '@core/model/api.model';
++import { tap } from 'rxjs';
++import { Deal } from '../model/deal';
++
++type DealsById = Readonly<Record<Deal['id'], Deal>>;
++type Contact = Required<components['schemas']['Contact']>;
++type ContactsById = Readonly<Record<Contact['id'], Contact>>;
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:24Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts`
+
+```diff
+-  private upsertDeal(deal: Deal) {
++  // Contact entity cache, updated immutably on load
++  private readonly contactsCache = signal<ContactsById>({});
++  readonly contactsById = this.contactsCache.asReadonly();
++
++  // Component local instances
++  getContactResource = (id: Signal<Contact['id'] | undefined>) =>
++    rxResource({
++      params: () => (id() ? { id: id()! } : undefined),
++      stream: ({ params }) =>
++        this.dealsAPI.fetchContactById(params.id).pipe(tap((contact) => this.upsertContact(contact))),
++    });
++
++  selectContactName(id: Signal<Contact['id'] | undefined>) {
++    return computed(() => {
++      const key = id();
++      const contact = key ? this.contactsById()[key] : undefined;
++      return contact ? `${contact.firstName} ${contact.lastName}` : ' No info ';
++    });
++  }
++
++  private upsertContact(contact: Contact) {
++    this.contactsCache.update((cache) => ({ ...cache, [contact.id]: contact }));
++  }
++
++  private upsertDeal(deal: Deal) {
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:28Z)**_
+
+<think><details><summary>Thought Process</summary>
+Next up is the deal-details file, where I need to update the imports and the class body.
+</details></think>
+
+Next, `deal-details.ts` reads the contact name from the store instead of calling the API directly.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:28Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts`
+
+```diff
+-import { Component, computed, inject, input, output } from '@angular/core';
+-import { CurrencyPipe } from '@angular/common';
+-import { SharedUI } from '@shared/ui';
+-import { Deal, DealStage } from '../../model/deal';
+-import { DealStageLabel } from '@feature/deals/model/deal-stage-config';
+-import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
+-import { rxResource } from '@angular/core/rxjs-interop';
+-import { DealsAPI } from '@core/api/deals-api';
++import { Component, computed, inject, input, output } from '@angular/core';
++import { CurrencyPipe } from '@angular/common';
++import { SharedUI } from '@shared/ui';
++import { Deal, DealStage } from '../../model/deal';
++import { DealStageLabel } from '@feature/deals/model/deal-stage-config';
++import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
++import { DealsStore } from '@feature/deals/data/deals.store';
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:28Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts`
+
+```diff
+-  edit = output<Deal['id']>();
+-
+-  api = inject(DealsAPI);
+-
+-  contactResource = rxResource({
+-    params: () => this.deal()?.contactId,
+-    stream: ({ params }) => {
+-      return this.api.fetchContactById(params);
+-    },
+-  });
+-  contactName = computed(() => {
+-    const contact = this.contactResource.value();
+-    if (!contact) return ' No info ';
+-
+-    return `${contact.firstName} ${contact.lastName}`;
+-  });
++  edit = output<Deal['id']>();
++
++  private readonly store = inject(DealsStore);
++
++  contactId = computed(() => this.deal()?.contactId);
++  contactResource = this.store.getContactResource(this.contactId);
++  contactName = this.store.selectContactName(this.contactId);
++
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:32Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm going through the deal editor's changes: swapping the old resource and API imports for the store, moving the contact lookup and save action onto it, and dropping the `save` output. I still need to check whether `computed` is used anywhere else in that file once `contactName` is gone.
+
+I'm checking whether `ngModel` on the contact input still works once it's bound to `contactName()`, which I'm leaving as is since it's still a signal call.
+</details></think>
+
+Now `deal-editor.ts`: the contact name comes from the store, and submit calls the store directly instead of emitting `save`.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:32Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts`
+
+```diff
+-import { rxResource } from '@angular/core/rxjs-interop';
+-import { DealsAPI } from '@core/api/deals-api';
++import { DealsStore } from '@feature/deals/data/deals.store';
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:32Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts`
+
+```diff
+-  readonly deal = input<Deal>(EMPTY_DEAL);
+-
+-  api = inject(DealsAPI);
+-
+-  contactResource = rxResource({
+-    params: () => this.deal().contactId,
+-    stream: ({ params }) => {
+-      return this.api.fetchContactById(params);
+-    },
+-  });
+-  contactName = computed(() => {
+-    const contact = this.contactResource.value();
+-    if (!contact) return ' No info ';
+-
+-    return `${contact.firstName} ${contact.lastName}`;
+-  });
++  readonly deal = input<Deal>(EMPTY_DEAL);
++
++  private readonly store = inject(DealsStore);
++
++  contactId = computed(() => this.deal().contactId);
++  contactResource = this.store.getContactResource(this.contactId);
++  contactName = this.store.selectContactName(this.contactId);
++
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:32Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts`
+
+```diff
+-      submission: {
+-        action: async (field, detail) => {
+-          this.save.emit({
+-            ...this.draft(),
+-          });
+-
+-          return null;
+-        },
+-      },
+-    },
+-  );
+-
+-  save = output<Deal>();
+-  cancel = output();
++      submission: {
++        action: async (field, detail) => {
++          const draft = { ...this.draft() };
++
++          if (draft.id) {
++            this.store.saveDeal(draft);
++          } else {
++            this.store.createDeal(draft);
++          }
++
++          return null;
++        },
++      },
++    },
++  );
++
++  cancel = output();
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:35Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm dropping the save binding on the page, and checking that the store's createDeal signature still takes a Deal and that the draft's tasks are fine. In the editor, createDeal's "Saving..." log also looks fine.
+</details></think>
+
+The page no longer needs the `(save)` binding, so I'll remove it and then type-check.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:35Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\pages\deals-list-page\deals-list-page.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\pages\deals-list-page\deals-list-page.ts`
+
+```diff
+-            <app-deal-editor
+-              #editorRef
+-              [deal]="deal"
+-              (save)="store.saveDeal($event)"
+-              (cancel)="showDetails()"
+-            />
+-          } @else if (activeMode == 'creator') {
++            <app-deal-editor #editorRef [deal]="deal" (cancel)="showDetails()" />
++          } @else if (activeMode == 'creator') {
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\pages\deals-list-page\deals-list-page.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:40Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Type-check app after contact store changes
+
+```powershell
+npx tsc --noEmit -p tsconfig.app.json 2>&1 | Select-Object -First 40
+```
+
+**Result:**
+
+```text
+
+<shellId: 3 completed with exit code 0>
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:42Z)**_
+
+<think><details><summary>Thought Process</summary>
+The type-check came back clean, and the `computed` import is fine since it's used. Next I want to verify the change in the browser, but the page isn't showing up yet, so I'll try reading it first and take a screenshot after. I also want to confirm the contact name displays correctly after editing.
+</details></think>
+
+The type-check passes. Now I'll verify in the running app, starting with the details panel's contact name.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:42Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="readPage"><details>
+<summary>Tool use: **readPage**</summary>
+
+**Input:**
+
+- pageId: `2bc48f5e-935a-448e-ae28-b1b23940f435`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4200/deals
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e13]:
+    - heading "Deals" [level=2] [ref=e14]
+    - generic [ref=e15]:
+      - region "Deals" [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e23]:
+            - generic [ref=e24]: Filter deals
+            - searchbox "Filter deals" [ref=e25]
+          - button [ref=e27] [cursor=pointer]:
+            - img [ref=e28]: add
+          - list "Deals" [ref=e31]:
+            - listitem [ref=e32]:
+              - button "Enterprise License — Tech Solutions $48,000.00 Negotiation" [pressed] [ref=e34]:
+                - generic [ref=e35]:
+                  - generic [ref=e36]: Enterprise License — Tech Solutions
+                  - generic [ref=e37]: $48,000.00
+                - generic [ref=e39]: Negotiation
+            - listitem [ref=e40]:
+              - button "EDITED $12,000.00 New" [ref=e42]:
+                - generic [ref=e43]:
+                  - generic [ref=e44]: EDITED
+                  - generic [ref=e45]: $12,000.00
+                - generic [ref=e47]: New
+            - listitem [ref=e48]:
+              - button "Design Workshop — Creative Agency $5,000.00 Proposal" [ref=e50]:
+                - generic [ref=e51]:
+                  - generic [ref=e52]: Design Workshop — Creative Agency
+                  - generic [ref=e53]: $5,000.00
+                - generic [ref=e55]: Proposal
+            - listitem [ref=e56]:
+              - button "Renewal — BuildRight $24,000.00 Closed (Lost)" [ref=e58]:
+                - generic [ref=e59]:
+                  - generic [ref=e60]: Renewal — BuildRight
+                  - generic [ref=e61]: $24,000.00
+               
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:44Z)**_
+
+<think><details><summary>Thought Process</summary>
+The contact name is showing correctly. Next I want to test the editor: open Edit on this deal, change the title and save, then check that the details title and contact field still reflect the edit. After that I'll pick the edited deal and repeat the check, starting with clicking Edit (e84) and reading the page to find the contact field.
+</details></think>
+
+The details panel shows "Anna Kowalska" from the store. Next I'll test the editor path: open Edit, check the contact field, change the title, and save.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:46Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="clickElement"><details>
+<summary>Tool use: **clickElement**</summary>
+
+**Input:**
+
+- element: `Edit button`
+- pageId: `2bc48f5e-935a-448e-ae28-b1b23940f435`
+- ref: `e84`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4200/deals
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e13]:
+    - heading "Deals" [level=2] [ref=e14]
+    - generic [ref=e15]:
+      - region "Deals" [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e23]:
+            - generic [ref=e24]: Filter deals
+            - searchbox "Filter deals" [ref=e25]
+          - button [ref=e27] [cursor=pointer]:
+            - img [ref=e28]: add
+          - list "Deals" [ref=e31]:
+            - listitem [ref=e32]:
+              - button "Enterprise License — Tech Solutions $48,000.00 Negotiation" [pressed] [ref=e34]:
+                - generic [ref=e35]:
+                  - generic [ref=e36]: Enterprise License — Tech Solutions
+                  - generic [ref=e37]: $48,000.00
+                - generic [ref=e39]: Negotiation
+            - listitem [ref=e40]:
+              - button "EDITED $12,000.00 New" [ref=e42]:
+                - generic [ref=e43]:
+                  - generic [ref=e44]: EDITED
+                  - generic [ref=e45]: $12,000.00
+                - generic [ref=e47]: New
+            - listitem [ref=e48]:
+              - button "Design Workshop — Creative Agency $5,000.00 Proposal" [ref=e50]:
+                - generic [ref=e51]:
+                  - generic [ref=e52]: Design Workshop — Creative Agency
+                  - generic [ref=e53]: $5,000.00
+                - generic [ref=e55]: Proposal
+            - listitem [ref=e56]:
+              - button "Renewal — BuildRight $24,000.00 Closed (Lost)" [ref=e58]:
+                - generic [ref=e59]:
+                  - generic [ref=e60]: Renewal — BuildRight
+                  - generic [ref=e61]: $24,000.00
+               
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:47Z)**_
+
+<think><details><summary>Thought Process</summary>
+The snapshot looks unchanged, so either the click hasn't switched modes yet or the editor opened without refreshing the snapshot. I'll call readPage again to get a current view.
+</details></think>
+
+The snapshot still shows the details view, so I'll re-read the page to see whether the editor opened.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:48Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="readPage"><details>
+<summary>Tool use: **readPage**</summary>
+
+**Input:**
+
+- pageId: `2bc48f5e-935a-448e-ae28-b1b23940f435`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4200/deals
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e13]:
+    - heading "Deals" [level=2] [ref=e14]
+    - generic [ref=e15]:
+      - region "Deals" [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e23]:
+            - generic [ref=e24]: Filter deals
+            - searchbox "Filter deals" [ref=e25]
+          - button [ref=e27] [cursor=pointer]:
+            - img [ref=e28]: add
+          - list "Deals" [ref=e31]:
+            - listitem [ref=e32]:
+              - button "Enterprise License — Tech Solutions $48,000.00 Negotiation" [pressed] [ref=e34]:
+                - generic [ref=e35]:
+                  - generic [ref=e36]: Enterprise License — Tech Solutions
+                  - generic [ref=e37]: $48,000.00
+                - generic [ref=e39]: Negotiation
+            - listitem [ref=e40]:
+              - button "EDITED $12,000.00 New" [ref=e42]:
+                - generic [ref=e43]:
+                  - generic [ref=e44]: EDITED
+                  - generic [ref=e45]: $12,000.00
+                - generic [ref=e47]: New
+            - listitem [ref=e48]:
+              - button "Design Workshop — Creative Agency $5,000.00 Proposal" [ref=e50]:
+                - generic [ref=e51]:
+                  - generic [ref=e52]: Design Workshop — Creative Agency
+                  - generic [ref=e53]: $5,000.00
+                - generic [ref=e55]: Proposal
+            - listitem [ref=e56]:
+              - button "Renewal — BuildRight $24,000.00 Closed (Lost)" [ref=e58]:
+                - generic [ref=e59]:
+                  - generic [ref=e60]: Renewal — BuildRight
+                  - generic [ref=e61]: $24,000.00
+               
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:49Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm looking at the editor, which shows the contact "Anna Kowalska." Next I'll change the title and save it, then check the list and the details. I'll type the new title and click Save.
+</details></think>
+
+The editor shows the contact name from the store. Next I'll change the title, save, and check that the list and details both update.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:50Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="typeInPage"><details>
+<summary>Tool use: **typeInPage**</summary>
+
+**Input:**
+
+- element: `Title textbox`
+- pageId: `2bc48f5e-935a-448e-ae28-b1b23940f435`
+- ref: `e96`
+- text: `Enterprise License — Tech Solutions v2`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4200/deals
+Snapshot: 
+- <changed> generic [ref=e15]:
+  - ref=e18 [unchanged]
+  - generic [ref=e89]:
+    - generic [ref=e90]:
+      - generic [ref=e93]:
+        - generic [ref=e94]:
+          - text: Title
+          - generic [ref=e95]: "*"
+        - textbox "Title" [active] [ref=e96]: Enterprise License — Tech Solutions v2
+      - generic [ref=e100]: 38 / 100
+    - generic [ref=e104]:
+      - generic [ref=e105]: Value ($)
+      - spinbutton "Value ($)" [ref=e106]: "48000"
+    - generic [ref=e111] [cursor=pointer]:
+      - generic [ref=e112]: Stage
+      - combobox "Stage" [ref=e113]:
+        - generic [ref=e114]:
+          - generic [ref=e116]: Negotiation
+          - img [ref=e119]
+    - generic [ref=e125]:
+      - generic [ref=e126]: Contact
+      - textbox "Contact" [ref=e127]: Anna Kowalska
+    - generic [ref=e133]:
+      - generic [ref=e134]: Description
+      - textbox "Description" [ref=e136]: Annual enterprise license for 50 seats. Awaiting legal review.
+    - generic [ref=e139] [cursor=pointer]:
+      - generic [ref=e140]:
+        - checkbox "Public deal" [checked] [ref=e142]
+        - generic:
+          - img
+      - generic [ref=e143]: Public deal
+    - generic [ref=e144]:
+      - button "Cancel" [ref=e145]:
+        - generic [ref=e146]: Cancel
+      - button "Save" [ref=e149]:
+        - generic [ref=e150]: Save
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:51Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="clickElement"><details>
+<summary>Tool use: **clickElement**</summary>
+
+**Input:**
+
+- element: `Save button`
+- pageId: `2bc48f5e-935a-448e-ae28-b1b23940f435`
+- ref: `e149`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4200/deals
+Snapshot: 
+- <changed> listitem [ref=e32]:
+  - button "Enterprise License — Tech Solutions v2 $48,000.00 Negotiation" [pressed] [ref=e154]:
+    - generic [ref=e35]:
+      - generic [ref=e36]: Enterprise License — Tech Solutions v2
+      - ref=e37 [unchanged]
+    - ref=e39 [unchanged]
+- <changed> textbox "Title" [ref=e96]: Enterprise License — Tech Solutions v2
+- <changed> button "Save" [active] [ref=e149] [cursor=pointer]:
+  - generic [ref=e150]: Save
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:53Z)**_
+
+<think><details><summary>Thought Process</summary>
+The list has refreshed, so I'm now checking that the Cancel and details views both show the new title, with the contact still listed as Anna Kowalska.
+</details></think>
+
+The list reflects the saved title. Last step: Cancel back to details and confirm the title and contact name.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:53Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="clickElement"><details>
+<summary>Tool use: **clickElement**</summary>
+
+**Input:**
+
+- element: `Cancel button`
+- pageId: `2bc48f5e-935a-448e-ae28-b1b23940f435`
+- ref: `e145`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4200/deals
+Snapshot: 
+- <changed> generic [ref=e15]:
+  - ref=e18 [unchanged]
+  - generic [ref=e156]:
+    - generic [ref=e157]:
+      - generic [ref=e158]:
+        - heading "Enterprise License — Tech Solutions v2" [level=3] [ref=e159]
+        - paragraph [ref=e160]: Annual enterprise license for 50 seats. Awaiting legal review.
+      - generic [ref=e162]: Negotiation
+    - generic [ref=e163]:
+      - generic [ref=e164]:
+        - term [ref=e165]: Value
+        - definition [ref=e166]: $48,000.00
+      - generic [ref=e167]:
+        - term [ref=e168]: Contact
+        - link "Anna Kowalska" [ref=e169] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=e170]:
+        - term [ref=e171]: Public
+        - generic [ref=e172]: "Yes"
+    - button "Edit" [ref=e174]:
+      - generic [ref=e175]: Edit
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:53Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="screenshotPage"><details>
+<summary>Tool use: **screenshotPage**</summary>
+
+**Input:**
+
+- pageId: `2bc48f5e-935a-448e-ae28-b1b23940f435`
+
+**Result:**
+
+```
+Tool produced the attached image
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:55Z)**_
+
+<think><details><summary>Thought Process</summary>
+The screenshot still shows the editor open, though the page snapshot after Cancel already showed the details view with the new title and contact. That could be a stale capture from before the re-render. I'll go with the snapshot, but I want to confirm, so I'm taking one more readPage.
+</details></think>
+
+The accessibility snapshot shows the details view with the new title, but the screenshot still shows the editor. I'll re-read the page to rule out a stale capture.
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:55Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="readPage"><details>
+<summary>Tool use: **readPage**</summary>
+
+**Input:**
+
+- pageId: `2bc48f5e-935a-448e-ae28-b1b23940f435`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4200/deals
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e13]:
+    - heading "Deals" [level=2] [ref=e14]
+    - generic [ref=e15]:
+      - region "Deals" [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e23]:
+            - generic [ref=e24]: Filter deals
+            - searchbox "Filter deals" [ref=e25]
+          - button [ref=e27] [cursor=pointer]:
+            - img [ref=e28]: add
+          - list "Deals" [ref=e31]:
+            - listitem [ref=e32]:
+              - button "Enterprise License — Tech Solutions v2 $48,000.00 Negotiation" [pressed] [ref=e154]:
+                - generic [ref=e35]:
+                  - generic [ref=e36]: Enterprise License — Tech Solutions v2
+                  - generic [ref=e37]: $48,000.00
+                - generic [ref=e39]: Negotiation
+            - listitem [ref=e40]:
+              - button "EDITED $12,000.00 New" [ref=e42]:
+                - generic [ref=e43]:
+                  - generic [ref=e44]: EDITED
+                  - generic [ref=e45]: $12,000.00
+                - generic [ref=e47]: New
+            - listitem [ref=e48]:
+              - button "Design Workshop — Creative Agency $5,000.00 Proposal" [ref=e50]:
+                - generic [ref=e51]:
+                  - generic [ref=e52]: Design Workshop — Creative Agency
+                  - generic [ref=e53]: $5,000.00
+                - generic [ref=e55]: Proposal
+            - listitem [ref=e56]:
+              - button "Renewal — BuildRight $24,000.00 Closed (Lost)" [ref=e58]:
+                - generic [ref=e59]:
+                  - generic [ref=e60]: Renewal — BuildRight
+                  - generic [ref=e61]: $24,000.00
+        
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 14:49:59Z)**_
+
+<think><details><summary>Thought Process</summary>
+The accessibility tree shows the details view is up, so I'll trust that over the screenshot, which was probably a stale frame. That's enough to call it done, and I'll mention the screenshot discrepancy in the summary. The contact store is in deals.store.ts as requested, the type-check passed, and I haven't committed anything.
+</details></think>
+
+Contacts now live in a cache inside `deals.store.ts`. The details and editor read contact names from it, and the editor saves through the store directly.
+
+**Changes:**
+- **[deals.store.ts](/C:/Projects/asseco-angular-1226/src/app/features/deals/data/deals.store.ts):** added a contact entity cache (`contactsById`), `getContactResource(id)` to fetch and cache a contact, and `selectContactName(id)`, a `computed` that falls back to " No info ".
+- **[deal-details.ts](/C:/Projects/asseco-angular-1226/src/app/features/deals/ui/deal-details/deal-details.ts):** removed the direct `DealsAPI` call. Contact loading and name now come from the store.
+- **[deal-editor.ts](/C:/Projects/asseco-angular-1226/src/app/features/deals/ui/deal-editor/deal-editor.ts):** same contact change. Submit now calls `store.saveDeal(draft)` directly, and the `save` output is removed.
+- **[deals-list-page.ts](/C:/Projects/asseco-angular-1226/src/app/features/deals/pages/deals-list-page/deals-list-page.ts):** dropped the `(save)` binding that is no longer needed.
+
+**Decisions to review:**
+- **Contact store location:** the contact store sits in `deals.store.ts` because you named that file. The repo has no contacts feature folder. If you later add one, it could move there.
+- **Empty contact id:** the contact fetch is skipped when `contactId` is empty. The old code requested `/contacts/` in that case.
+- **New deals:** when the editor has no id (creator mode), submit calls the existing `createDeal` stub, which only logs. It does not `PUT` to `/deals/`.
+
+**Verification:**
+- Type-check passes (`tsc -p tsconfig.app.json`).
+- On the running app: the details panel shows "Anna Kowalska" from the store. The editor's contact field shows the same name. After I changed the title and saved, the list and details both showed the new title, and the contact name was unchanged.
+- One screenshot still showed the editor after Cancel, but the accessibility snapshot showed the details view. I believe the screenshot was stale, but I did not re-capture it.
+
+Nothing has been committed.

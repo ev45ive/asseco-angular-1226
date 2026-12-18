@@ -87,12 +87,7 @@ import { DealsStore } from '@feature/deals/data/deals.store';
           @if (activeMode == 'details') {
             <app-deal-details [deal]="deal" (edit)="showEditor()" />
           } @else if (activeMode == 'editor' && deal) {
-            <app-deal-editor
-              #editorRef
-              [deal]="deal"
-              (save)="store.saveDeal($event)"
-              (cancel)="showDetails()"
-            />
+            <app-deal-editor #editorRef [deal]="deal" (cancel)="showDetails()" />
           } @else if (activeMode == 'creator') {
             <app-deal-editor #editorRef (cancel)="showDetails()" />
           }
