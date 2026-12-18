@@ -35,6 +35,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
 import { provideFormConfig } from '@core/providers/forms';
 import { DealsStore } from '@feature/deals/data/deals.store';
+import { ContactsStore } from '@feature/contacts';
 
 export interface HasUnsavedChanges {
   hasUnsavedChanges(): boolean;
@@ -135,13 +136,14 @@ export class DealEditor /* implements HasUnsavedChanges */ {
   readonly dealId = input<Deal['id']>();
 
   private readonly store = inject(DealsStore);
+  private readonly contactsStore = inject(ContactsStore);
   private readonly router = inject(Router);
 
   readonly deal = this.store.selectDealById(this.dealId);
 
   contactId = computed(() => this.deal()?.contactId);
-  contactResource = this.store.getContactResource(this.contactId);
-  contactName = this.store.selectContactName(this.contactId);
+  contactResource = this.contactsStore.getContactResource(this.contactId);
+  contactName = this.contactsStore.selectContactName(this.contactId);
 
   // Re-seeded only when the route's dealId changes, so cache refreshes don't wipe in-progress edits
   draft = linkedSignal<Deal['id'] | undefined, Deal & { tasks: Task[] }>({

@@ -41,10 +41,4 @@ export class DealsAPI {
   saveDeal(id: string, draft: components['schemas']['DealUpdateRequest']) {
     return this.http.put<Deal>('/deals/' + id, draft);
   }
-
-  fetchContactById(id: string) {
-    return this.http.get<Contact>('/contacts/' + id, {});
-  }
 }
-
-type Contact = Required<components['schemas']['Contact']>;

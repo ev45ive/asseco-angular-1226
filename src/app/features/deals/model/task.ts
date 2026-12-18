@@ -5,4 +5,5 @@ export interface Task {
   title: string;
   priority: TaskPriority;
   completed: boolean;
+  dueDate?: string;
 }

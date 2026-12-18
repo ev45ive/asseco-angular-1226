@@ -455,7 +455,7 @@ import { delayWhen, map, Observable, pipe, switchMap, tap } from 'rxjs';
 @Service()
 export class Auth {
   getAuthHeaders() {
-    return { Authorization: `Bearer ${'mock-access-u1'}` };
+    return { Authorization: `Bearer ${'[REDACTED:curl-auth-header]'}` };
   }
 }
 
@@ -3513,3 +3513,2591 @@ export class ContactsStore {
 Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\data\contacts.store.ts with 2657 characters
 ```
 </details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:28:08Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm moving on to the UI components, and I'll replace the generated stubs by deleting the stub TypeScript files in the ui and pages folders and recreating them. Next I need to check which token classes the material tokens stylesheet actually provides for the styling.
+
+I'm checking the material tokens stylesheet for the colour options, such as primary, tertiary, error and secondary-container, so the badge colours keep AA contrast.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:29:30Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Inspect design tokens
+
+```powershell
+cd C:\Projects\asseco-angular-1226; Get-ChildItem src\design; Select-String -Path src\design\material-tokens.css,src\styles.css -Pattern '--color-[a-z-]+:' | ForEach-Object { $_.Line.Trim() } | Select-Object -First 70
+```
+
+**Result:**
+
+```text
+    Katalog: C:\Projects\asseco-angular-1226\src\design
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          21.10.2026    08:36           9397 material-tokens.css
+--color-primary: var(--mat-sys-primary);
+--color-on-primary: var(--mat-sys-on-primary);
+--color-primary-container: var(--mat-sys-primary-container);
+--color-on-primary-container: var(--mat-sys-on-primary-container);
+--color-primary-fixed: var(--mat-sys-primary-fixed);
+--color-primary-fixed-dim: var(--mat-sys-primary-fixed-dim);
+--color-on-primary-fixed: var(--mat-sys-on-primary-fixed);
+--color-on-primary-fixed-variant: var(--mat-sys-on-primary-fixed-variant);
+--color-inverse-primary: var(--mat-sys-inverse-primary);
+--color-secondary: var(--mat-sys-secondary);
+--color-on-secondary: var(--mat-sys-on-secondary);
+--color-secondary-container: var(--mat-sys-secondary-container);
+--color-on-secondary-container: var(--mat-sys-on-secondary-container);
+--color-secondary-fixed: var(--mat-sys-secondary-fixed);
+--color-secondary-fixed-dim: var(--mat-sys-secondary-fixed-dim);
+--color-on-secondary-fixed: var(--mat-sys-on-secondary-fixed);
+--color-on-secondary-fixed-variant: var(--mat-sys-on-secondary-fixed-variant);
+--color-tertiary: var(--mat-sys-tertiary);
+--color-on-tertiary: var(--mat-sys-on-tertiary);
+--color-tertiary-container: var(--mat-sys-tertiary-container);
+--color-on-tertiary-container: var(--mat-sys-on-tertiary-container);
+--color-tertiary-fixed: var(--mat-sys-tertiary-fixed);
+--color-tertiary-fixed-dim: var(--mat-sys-tertiary-fixed-dim);
+--color-on-tertiary-fixed: var(--mat-sys-on-tertiary-fixed);
+--color-on-tertiary-fixed-variant: var(--mat-sys-on-tertiary-fixed-variant);
+--color-error: var(--mat-sys-error);
+--color-on-error: var(--mat-sys-on-error);
+--color-error-container: var(--mat-sys-error-container);
+--color-on-error-container: var(--mat-sys-on-error-container);
+--color-background: var(--mat-sys-background);
+--color-on-backgrou
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:29:36Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm mapping each status to a container and on-container token pair that meets AA contrast: customer gets tertiary, lead gets secondary, prospect gets primary, and churned gets error. I also noticed the ui-badge fallback in `var(--badge-bg, ...)` is broken, so I'll ignore it and set the host custom properties directly.
+
+I'm setting each host's badge background through `:host([data-contact-status='customer'])` selectors, so the stray fallback never comes into play. Next I'll turn to the components and clear out the stubs first.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:29:41Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Remove generated component stubs
+
+```powershell
+cd C:\Projects\asseco-angular-1226\src\app\features\contacts; Get-ChildItem pages,ui -Recurse -Filter *.ts | Remove-Item; (Get-ChildItem pages,ui -Recurse -Filter *.ts).Count
+```
+
+**Result:**
+
+```text
+0
+<shellId: 15 completed with exit code 0>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:29:49Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm writing the contact status badge component, a small standalone component that renders a UI badge and exposes the status as a host attribute. It imports the badge from the shared UI set, the same way the deal badge does.
+
+Next I'm sketching the contact avatar, which takes the contact as an input and uses an optimized image with explicit dimensions and decorative alt text, falling back to initials, with its size set through a style binding.
+
+Still writing the contact card markup...
+
+I need to check how the deal editor handles its signal form setup so the search form's API matches it, so I'm going to look at the rest of that file.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:29:50Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="view"><details>
+<summary>Tool use: **view**</summary>
+
+view the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts.
+
+**Input:**
+
+- path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts`
+- view_range: `[60,260]`
+
+**Result:**
+
+```
+  styles: ``,
+  // providers: [provideFormConfig()],
+  template: `
+    <!-- <form></form> -->
+    <form class="grid gap-5 md:grid-cols-2" [formRoot]="form">
+      <mat-form-field class="w-full col-span-full">
+        <mat-label>Title</mat-label>
+        <input matInput type="text" [formField]="form.title" />
+        <mat-hint align="end">{{ form.title().value()?.length }} / 100</mat-hint>
+        <mat-error>
+          {{ form.title().errors()[0]?.message }}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="w-full">
+        <mat-label>Value ($)</mat-label>
+        <input matInput type="number" [formField]="form.value" />
+      </mat-form-field>
+
+      <mat-form-field class="w-full">
+        <mat-label>Stage</mat-label>
+        <mat-select [value]="form.stage().value()" (valueChange)="form.stage().value.set($event)">
+          @for (stage of stages; track stage) {
+            <mat-option [value]="stage">{{ stageLabels[stage] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <!-- @let concame =''' -->
+
+      <mat-form-field class="w-full">
+        <mat-label>Contact</mat-label>
+        <input
+          matInput
+          type="text"
+          [ngModelOptions]="{ standalone: true }"
+          [ngModel]="contactName()"
+        />
+        <mat-hint>
+          @if (contactResource.isLoading()) {
+            Loading...
+          }
+        </mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full md:col-span-2">
+        <mat-label>Description</mat-label>
+        <textarea matInput rows="4" [formField]="form.description"></textarea>
+      </mat-form-field>
+
+      <mat-checkbox class="md:col-span-2" [formField]="form.public"> Public deal </mat-checkbox>
+
+      <!-- @for (task of form.tasks().value(); track $index) {
+        Task subform
+      } -->
+
+      <div class="flex justify-between gap-5 md:col-span-2">
+        <button mat-flat-button type="button" (click)="onCancel()">Cancel</but
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:29:50Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="view"><details>
+<summary>Tool use: **view**</summary>
+
+view the file at C:\Projects\asseco-angular-1226\src\app\core\providers\forms.ts.
+
+**Input:**
+
+- path: `C:\Projects\asseco-angular-1226\src\app\core\providers\forms.ts`
+
+**Result:**
+
+```
+import { inject, Provider } from '@angular/core';
+import { ErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@angular/material/core';
+import {
+  MatFormFieldDefaultOptions,
+  MAT_FORM_FIELD_DEFAULT_OPTIONS,
+} from '@angular/material/form-field';
+
+export function provideFormConfig(config?: MatFormFieldDefaultOptions): Provider[] {
+  return [
+    // {
+    //  injection token.
+    //   provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
+    //   useValue: {
+    //     ...parent,
+    //     appearance: 'outline',
+    //     ...config,
+    //   } satisfies MatFormFieldDefaultOptions,
+    // },
+    {
+      provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
+      useFactory: () => {
+        const parent = inject(MAT_FORM_FIELD_DEFAULT_OPTIONS, { skipSelf: true, optional: true });
+
+        return {
+          ...parent,
+          appearance: 'outline',
+          ...config,
+        } satisfies MatFormFieldDefaultOptions;
+      },
+    },
+    ShowOnDirtyErrorStateMatcher, // Local Singleton
+    {
+      // useClass: ShowOnDirtyErrorStateMatcher, // new Instance
+      provide: ErrorStateMatcher,
+      useExisting: ShowOnDirtyErrorStateMatcher, // reuse Instance
+    },
+  ];
+}
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:39Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm setting up the search form with Signal Forms, a model signal holding the query, and a submit action that emits, and I'll mirror the deal-editor usage closely to avoid compile errors from the experimental API.
+
+Still writing search form code...
+
+Still writing the search form template...
+
+Still writing the advanced filters form with a draft signal and an array field for rows...
+
+Still writing the advanced filters form with array rows...
+
+Still writing the page component with the query input and store sync...
+
+I'm checking whether `router.navigate([], { queryParams })` without `relativeTo` resolves from the root, which would send the user to `/` instead of staying on the contacts page. If it does, I'll need to pass the activated route as `relativeTo`.
+
+Still writing the detail page component with the contact id input...
+
+Still writing the detail page component with the contact id input and the related-resource lookup...
+
+I'm deciding the detail page's resolver should redirect back to /contacts if loading fails, since otherwise the user is left with nothing. Then I'll add a back link that keeps the search query, and the template will show the contact header and related deals once the data is there.
+
+Still writing the contact header with the info grid and the related deals list...
+
+Still writing the related deals list and the related tasks component with priority badges...
+
+Still writing the priority badge styles...
+
+Still writing the contact card styles with the ui-card directive on the link wrapper.
+
+Still writing the contact card styles with the ui-card link wrapper...
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:41Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-status-badge\contact-status-badge.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-status-badge\contact-status-badge.ts`
+
+```typescript
+import { Component, computed, input } from '@angular/core';
+import { UIBadge } from '@shared/ui';
+import { ContactStatus } from '../../model/contact';
+import { ContactStatusLabel } from '../../model/contact-status-config';
+
+@Component({
+  selector: 'contact-status-badge',
+  imports: [UIBadge],
+  template: `<ui-badge>{{ label() }}</ui-badge>`,
+  // Material container/on-container token pairs guarantee AA contrast
+  styles: `
+    :host([data-contact-status='lead']) {
+      --badge-bg: var(--mat-sys-secondary-container);
+      --badge-text: var(--mat-sys-on-secondary-container);
+    }
+    :host([data-contact-status='prospect']) {
+      --badge-bg: var(--mat-sys-primary-container);
+      --badge-text: var(--mat-sys-on-primary-container);
+    }
+    :host([data-contact-status='customer']) {
+      --badge-bg: var(--mat-sys-tertiary-container);
+      --badge-text: var(--mat-sys-on-tertiary-container);
+    }
+    :host([data-contact-status='churned']) {
+      --badge-bg: var(--mat-sys-error-container);
+      --badge-text: var(--mat-sys-on-error-container);
+    }
+  `,
+  host: { '[attr.data-contact-status]': 'status()' },
+})
+export class ContactStatusBadge {
+  readonly status = input.required<ContactStatus>();
+
+  readonly label = computed(() => ContactStatusLabel[this.status()]);
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-status-badge\contact-status-badge.ts with 1326 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:43Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-avatar\contact-avatar.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-avatar\contact-avatar.ts`
+
+```typescript
+import { NgOptimizedImage } from '@angular/common';
+import { Component, computed, input } from '@angular/core';
+import { Contact } from '../../model/contact';
+import { initials } from '../../model/contact.rules';
+
+@Component({
+  selector: 'app-contact-avatar',
+  imports: [NgOptimizedImage],
+  // Decorative: the contact name is always rendered next to the avatar
+  template: `
+    @if (contact().avatarUrl; as url) {
+      <img class="size-full object-cover" alt="" [ngSrc]="url" [width]="size()" [height]="size()" />
+    } @else {
+      <span class="text-title-md" aria-hidden="true">{{ initials() }}</span>
+    }
+  `,
+  host: {
+    class:
+      'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-container-highest text-on-surface-variant',
+    '[style.width.px]': 'size()',
+    '[style.height.px]': 'size()',
+  },
+})
+export class ContactAvatar {
+  readonly contact = input.required<Pick<Contact, 'firstName' | 'lastName' | 'avatarUrl'>>();
+  readonly size = input(56);
+
+  readonly initials = computed(() => initials(this.contact()));
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-avatar\contact-avatar.ts with 1107 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:40Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-card\contact-card.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-card\contact-card.ts`
+
+```typescript
+import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { UiCard } from '@shared/ui';
+import { Contact } from '../../model/contact';
+import { fullName } from '../../model/contact.rules';
+import { ContactAvatar } from '../contact-avatar/contact-avatar';
+import { ContactStatusBadge } from '../contact-status-badge/contact-status-badge';
+
+@Component({
+  selector: 'app-contact-card',
+  imports: [RouterLink, UiCard, ContactAvatar, ContactStatusBadge],
+  template: `
+    <a
+      ui-card
+      class="h-full content-start hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary"
+      [routerLink]="[contact().id]"
+      queryParamsHandling="preserve"
+    >
+      <div class="flex items-center gap-4">
+        <app-contact-avatar [contact]="contact()" />
+        <div class="grid min-w-0 gap-1">
+          <span class="text-title-md wrap-break-word">{{ name() }}</span>
+          <span class="text-body-md">{{ contact().company }}</span>
+          <span class="text-body-md wrap-break-word">{{ contact().email }}</span>
+        </div>
+      </div>
+      <contact-status-badge class="justify-self-start" [status]="contact().status" />
+    </a>
+  `,
+  host: { class: 'block' },
+})
+export class ContactCard {
+  readonly contact = input.required<Contact>();
+
+  readonly name = computed(() => fullName(this.contact()));
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-card\contact-card.ts with 1437 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:41Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-list\contact-list.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-list\contact-list.ts`
+
+```typescript
+import { Component, input } from '@angular/core';
+import { Contact } from '../../model/contact';
+import { ContactCard } from '../contact-card/contact-card';
+
+@Component({
+  selector: 'app-contact-list',
+  imports: [ContactCard],
+  template: `
+    <ul class="grid gap-md sm:grid-cols-2" aria-label="Contacts">
+      @for (contact of contacts(); track contact.id) {
+        <li>
+          <app-contact-card [contact]="contact" />
+        </li>
+      } @empty {
+        <li class="col-span-full p-3 text-body-sm text-on-surface-variant">No contacts found.</li>
+      }
+    </ul>
+  `,
+  host: { class: 'block' },
+})
+export class ContactList {
+  readonly contacts = input<Contact[]>([]);
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-list\contact-list.ts with 708 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:43Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-header\contact-header.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-header\contact-header.ts`
+
+```typescript
+import { DatePipe } from '@angular/common';
+import { Component, computed, input } from '@angular/core';
+import { SharedUI } from '@shared/ui';
+import { Contact } from '../../model/contact';
+import { ContactStatusLabel } from '../../model/contact-status-config';
+import { fullName } from '../../model/contact.rules';
+import { ContactAvatar } from '../contact-avatar/contact-avatar';
+import { ContactStatusBadge } from '../contact-status-badge/contact-status-badge';
+
+@Component({
+  selector: 'app-contact-header',
+  imports: [DatePipe, SharedUI, ContactAvatar, ContactStatusBadge],
+  template: `
+    <ui-card class="sm:grid-cols-[auto_1fr]">
+      <app-contact-avatar [contact]="contact()" [size]="75" />
+
+      <div class="grid min-w-0 gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="text-headline-sm">{{ name() }}</h2>
+            <contact-status-badge [status]="contact().status" />
+          </div>
+          <p class="text-body-lg">{{ contact().company }}</p>
+        </div>
+
+        <info-grid class="grid sm:grid-cols-2">
+          <info-grid-item label="Email">
+            <a class="text-body-md underline" [href]="'mailto:' + contact().email">{{ contact().email }}</a>
+          </info-grid-item>
+          <info-grid-item label="Phone" [value]="contact().phone ?? '—'" />
+          <info-grid-item label="Created" [value]="(contact().createdAt | date: 'longDate') ?? '—'" />
+          <info-grid-item label="Status" [value]="statusLabel()" />
+          @if (contact().notes; as notes) {
+            <info-grid-item class="sm:col-span-2" label="Notes" [value]="notes" />
+          }
+        </info-grid>
+      </div>
+    </ui-card>
+  `,
+  host: { class: 'block' },
+})
+export class ContactHeader {
+  readonly contact = input.required<Contact>();
+
+  readonly name = computed(() => fullName(this.contact()));
+  readonly statusLabel = computed(() => ContactStatusLabel[this.contact().status]);
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-header\contact-header.ts with 2003 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:41Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-related-deals\contact-related-deals.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-related-deals\contact-related-deals.ts`
+
+```typescript
+import { CurrencyPipe } from '@angular/common';
+import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Deal, DealStageBadge } from '@feature/deals';
+import { UiCard } from '@shared/ui';
+
+@Component({
+  selector: 'app-contact-related-deals',
+  imports: [CurrencyPipe, RouterLink, UiCard, DealStageBadge],
+  template: `
+    <section ui-card aria-labelledby="related-deals-heading">
+      <h3 id="related-deals-heading" class="text-title-lg">Related Deals</h3>
+      <ul class="grid gap-3">
+        @for (deal of deals(); track deal.id) {
+          <li>
+            <a
+              class="flex items-center justify-between gap-3 rounded-sm border border-outline p-3 hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary"
+              [routerLink]="['/deals', deal.id]"
+            >
+              <span class="grid min-w-0 gap-1">
+                <span class="text-title-sm wrap-break-word">{{ deal.title }}</span>
+                <span class="text-body-sm">{{ deal.description }}</span>
+              </span>
+              <span class="flex shrink-0 items-center gap-3">
+                <span class="text-title-md">{{ deal.value | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+                <deal-stage-badge [stage]="deal.stage" />
+              </span>
+            </a>
+          </li>
+        } @empty {
+          <li class="text-body-sm text-on-surface-variant">No related deals.</li>
+        }
+      </ul>
+    </section>
+  `,
+  host: { class: 'block' },
+})
+export class ContactRelatedDeals {
+  readonly deals = input<Deal[]>([]);
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-related-deals\contact-related-deals.ts with 1662 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:41Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-related-tasks\contact-related-tasks.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-related-tasks\contact-related-tasks.ts`
+
+```typescript
+import { DatePipe } from '@angular/common';
+import { Component, input } from '@angular/core';
+import { UIBadge, UiCard } from '@shared/ui';
+import { ContactTask } from '../../model/contact';
+
+@Component({
+  selector: 'app-contact-related-tasks',
+  imports: [DatePipe, UiCard, UIBadge],
+  template: `
+    <section ui-card aria-labelledby="related-tasks-heading">
+      <h3 id="related-tasks-heading" class="text-title-lg">Related Tasks</h3>
+      <ul class="grid gap-3">
+        @for (task of tasks(); track task.dealId + task.id) {
+          <li class="flex items-center justify-between gap-3 rounded-sm border border-outline p-3">
+            <div class="grid gap-1">
+              <span class="text-title-sm" [class.line-through]="task.completed">
+                @if (task.completed) {
+                  <span class="sr-only">Completed: </span>
+                }
+                {{ task.title }}
+              </span>
+              @if (task.dueDate) {
+                <span class="text-body-sm">Due: {{ task.dueDate | date: 'longDate' }}</span>
+              }
+            </div>
+            <ui-badge [attr.data-priority]="task.priority">{{ task.priority }}</ui-badge>
+          </li>
+        } @empty {
+          <li class="text-body-sm text-on-surface-variant">No related tasks.</li>
+        }
+      </ul>
+    </section>
+  `,
+  styles: `
+    ui-badge[data-priority='low'] {
+      --badge-bg: var(--mat-sys-secondary-container);
+      --badge-text: var(--mat-sys-on-secondary-container);
+    }
+    ui-badge[data-priority='medium'] {
+      --badge-bg: var(--mat-sys-tertiary-container);
+      --badge-text: var(--mat-sys-on-tertiary-container);
+    }
+    ui-badge[data-priority='high'] {
+      --badge-bg: var(--mat-sys-error-container);
+      --badge-text: var(--mat-sys-on-error-container);
+    }
+  `,
+  host: { class: 'block' },
+})
+export class ContactRelatedTasks {
+  readonly tasks = input<ContactTask[]>([]);
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-related-tasks\contact-related-tasks.ts with 1974 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:49Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm weighing whether to drop my `grid sm:grid-cols-2` class from the `info-grid` host, since its `flex flex-wrap` already handles layout. I'll leave the host as is and let the items flow with justify-between, and remove the grid classes and the notes column span.
+
+I'm checking whether `info-grid-item` renders as a block, since as a custom element it defaults to inline, but the nested divs should stack anyway, and deal-details works the same way. I'll leave the layout alone and move on to editing the header.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:30:50Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-header\contact-header.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-header\contact-header.ts`
+
+```diff
+-        <info-grid class="grid sm:grid-cols-2">
+-          <info-grid-item label="Email">
+-            <a class="text-body-md underline" [href]="'mailto:' + contact().email">{{ contact().email }}</a>
+-          </info-grid-item>
+-          <info-grid-item label="Phone" [value]="contact().phone ?? '—'" />
+-          <info-grid-item label="Created" [value]="(contact().createdAt | date: 'longDate') ?? '—'" />
+-          <info-grid-item label="Status" [value]="statusLabel()" />
+-          @if (contact().notes; as notes) {
+-            <info-grid-item class="sm:col-span-2" label="Notes" [value]="notes" />
+-          }
+-        </info-grid>
++        <info-grid>
++          <info-grid-item class="min-w-[40%]" label="Email">
++            <a class="text-body-md underline" [href]="'mailto:' + contact().email">{{ contact().email }}</a>
++          </info-grid-item>
++          <info-grid-item class="min-w-[40%]" label="Phone" [value]="contact().phone ?? '—'" />
++          <info-grid-item class="min-w-[40%]" label="Created" [value]="(contact().createdAt | date: 'longDate') ?? '—'" />
++          <info-grid-item class="min-w-[40%]" label="Status" [value]="statusLabel()" />
++          @if (contact().notes; as notes) {
++            <info-grid-item class="min-w-full" label="Notes" [value]="notes" />
++          }
++        </info-grid>
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-header\contact-header.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:16Z)**_
+
+Now the search form, advanced filters, pages, and routes.
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:16Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-search-form\contact-search-form.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-search-form\contact-search-form.ts`
+
+```typescript
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
+import { MatButton } from '@angular/material/button';
+import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+
+@Component({
+  selector: 'app-contact-search-form',
+  imports: [FormRoot, FormField, MatFormField, MatLabel, MatPrefix, MatInput, MatIcon, MatButton],
+  template: `
+    <form role="search" class="flex items-start gap-3" [formRoot]="form">
+      <mat-form-field class="min-w-0 flex-1" subscriptSizing="dynamic">
+        <mat-label>Search contacts</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input
+          matInput
+          type="search"
+          placeholder="Search contacts by name, email or company..."
+          [formField]="form.q"
+        />
+      </mat-form-field>
+      <button class="mt-1" matButton="filled" type="submit">Search</button>
+    </form>
+  `,
+  host: { class: 'block' },
+})
+export class ContactSearchForm {
+  readonly query = input('');
+  readonly search = output<string>();
+
+  // Re-seeded when the query changes from outside (URL, back/forward)
+  private readonly draft = linkedSignal(() => ({ q: this.query() }));
+
+  readonly form = form(this.draft, {
+    submission: {
+      action: async () => {
+        this.search.emit(this.draft().q.trim());
+        return null;
+      },
+    },
+  });
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-search-form\contact-search-form.ts with 1583 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:17Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-advanced-filters\contact-advanced-filters.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-advanced-filters\contact-advanced-filters.ts`
+
+```typescript
+import { Component, input, linkedSignal, output } from '@angular/core';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
+import { MatButton } from '@angular/material/button';
+import { MatOption } from '@angular/material/core';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
+import { UiCard } from '@shared/ui';
+import { ContactFilters } from '../../model/contact';
+import {
+  CONTACT_FILTER_FIELDS,
+  CONTACT_STATUSES,
+  ContactFilterFieldLabel,
+  ContactStatusLabel,
+} from '../../model/contact-status-config';
+import { EMPTY_CONTACT_FILTERS } from '../../model/contact.rules';
+
+@Component({
+  selector: 'app-contact-advanced-filters',
+  imports: [
+    FormRoot,
+    FormField,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatSelect,
+    MatOption,
+    MatButton,
+    MatIcon,
+    UiCard,
+  ],
+  template: `
+    <form ui-card class="gap-5" aria-label="Advanced search" [formRoot]="form">
+      <div class="grid gap-4 md:grid-cols-3">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Company</mat-label>
+          <input matInput type="text" placeholder="Filter by company" [formField]="form.company" />
+        </mat-form-field>
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Status</mat-label>
+          <mat-select [value]="form.status().value()" (valueChange)="form.status().value.set($event)">
+            <mat-option value="">Any status</mat-option>
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>Email</mat-label>
+          <input matInput type="text" placeholder="Filter by email" [formField]="form.email" />
+        </mat-form-field>
+      </div>
+
+      @for (row of form.custom; track $index; let i = $index) {
+        <div class="grid items-start gap-4 md:grid-cols-[1fr_1fr_auto]">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>Field</mat-label>
+            <mat-select [value]="row.field().value()" (valueChange)="row.field().value.set($event)">
+              <mat-option value="">Select field</mat-option>
+              @for (field of fields; track field) {
+                <mat-option [value]="field">{{ fieldLabels[field] }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>Value</mat-label>
+            <input matInput type="text" placeholder="Enter value..." [formField]="row.value" />
+          </mat-form-field>
+
+          <button
+            class="mt-1"
+            matButton
+            type="button"
+            [attr.aria-label]="'Remove filter ' + (i + 1)"
+            (click)="removeFilter(i)"
+          >
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        </div>
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button matButton type="button" (click)="addFilter()">Add Filter</button>
+        <div class="flex items-center gap-3">
+          <button matButton type="button" (click)="onClear()">Clear All</button>
+          <button matButton="filled" type="submit">Apply Filters</button>
+        </div>
+      </div>
+    </form>
+  `,
+  host: { class: 'block' },
+})
+export class ContactAdvancedFilters {
+  readonly filters = input.required<ContactFilters>();
+  readonly apply = output<ContactFilters>();
+  readonly clear = output<void>();
+
+  readonly statuses = CONTACT_STATUSES;
+  readonly statusLabels = ContactStatusLabel;
+  readonly fields = CONTACT_FILTER_FIELDS;
+  readonly fieldLabels = ContactFilterFieldLabel;
+
+  private readonly draft = linkedSignal<ContactFilters, ContactFilters>({
+    source: this.filters,
+    computation: (filters) => ({ ...filters, custom: filters.custom.map((row) => ({ ...row })) }),
+  });
+
+  readonly form = form(this.draft, {
+    submission: {
+      action: async () => {
+        this.apply.emit(this.draft());
+        return null;
+      },
+    },
+  });
+
+  addFilter() {
+    this.draft.update((d) => ({ ...d, custom: [...d.custom, { field: '', value: '' }] }));
+  }
+
+  removeFilter(index: number) {
+    this.draft.update((d) => ({ ...d, custom: d.custom.filter((_, i) => i !== index) }));
+  }
+
+  onClear() {
+    this.draft.set(EMPTY_CONTACT_FILTERS);
+    this.clear.emit();
+  }
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-advanced-filters\contact-advanced-filters.ts with 4769 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:17Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\pages\contacts-search-page\contacts-search-page.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\pages\contacts-search-page\contacts-search-page.ts`
+
+```typescript
+import { Component, effect, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { ContactsStore } from '../../data/contacts.store';
+import { ContactFilters } from '../../model/contact';
+import { hasActiveFilters } from '../../model/contact.rules';
+import { ContactAdvancedFilters } from '../../ui/contact-advanced-filters/contact-advanced-filters';
+import { ContactList } from '../../ui/contact-list/contact-list';
+import { ContactSearchForm } from '../../ui/contact-search-form/contact-search-form';
+
+@Component({
+  selector: 'app-contacts-search-page',
+  imports: [ContactSearchForm, ContactAdvancedFilters, ContactList],
+  template: `
+    <h2 id="contacts-heading" class="text-title-lg mb-5">Contacts</h2>
+
+    <div class="grid gap-md">
+      <app-contact-search-form [query]="store.query()" (search)="onSearch($event)" />
+
+      <div class="grid justify-items-start gap-md">
+        <button
+          type="button"
+          class="rounded-sm px-2 py-1 underline focus-visible:outline-2 focus-visible:outline-primary"
+          aria-controls="contact-advanced-filters"
+          [attr.aria-expanded]="advancedOpen()"
+          (click)="advancedOpen.set(!advancedOpen())"
+        >
+          Advanced Search
+          @if (activeFilters()) {
+            <span class="sr-only">(filters active)</span>
+          }
+        </button>
+
+        @if (advancedOpen()) {
+          <app-contact-advanced-filters
+            id="contact-advanced-filters"
+            class="w-full"
+            [filters]="store.filters()"
+            (apply)="store.filters.set($event)"
+            (clear)="store.filters.set(emptyFilters)"
+          />
+        }
+      </div>
+
+      <section aria-labelledby="contacts-heading" aria-live="polite">
+        @if (store.contactsResource.isLoading()) {
+          Loading ...
+        }
+
+        @if (store.contactsResource.error(); as error) {
+          <p role="alert">{{ error.message }}</p>
+        }
+
+        <app-contact-list [contacts]="store.filteredContacts()" />
+      </section>
+    </div>
+  `,
+  host: { class: 'block' },
+})
+export class ContactsSearchPage {
+  protected readonly store = inject(ContactsStore);
+  private readonly router = inject(Router);
+
+  // Bound from the `?q=` query param
+  readonly q = input<string>();
+
+  protected readonly advancedOpen = signal(false);
+  protected readonly emptyFilters: ContactFilters = { company: '', status: '', email: '', custom: [] };
+
+  constructor() {
+    effect(() => this.store.query.set(this.q() ?? ''));
+  }
+
+  protected activeFilters() {
+    return hasActiveFilters(this.store.filters());
+  }
+
+  protected onSearch(q: string) {
+    this.router.navigate([], { queryParams: { q: q || null }, queryParamsHandling: 'merge' });
+  }
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\pages\contacts-search-page\contacts-search-page.ts with 2837 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:17Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\pages\contact-detail-page\contact-detail-page.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\pages\contact-detail-page\contact-detail-page.ts`
+
+```typescript
+import { Component, computed, inject, input } from '@angular/core';
+import { MatAnchor } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
+import { ContactsStore } from '../../data/contacts.store';
+import { Contact } from '../../model/contact';
+import { ContactHeader } from '../../ui/contact-header/contact-header';
+import { ContactRelatedDeals } from '../../ui/contact-related-deals/contact-related-deals';
+import { ContactRelatedTasks } from '../../ui/contact-related-tasks/contact-related-tasks';
+
+@Component({
+  selector: 'app-contact-detail-page',
+  imports: [RouterLink, MatAnchor, MatIcon, ContactHeader, ContactRelatedDeals, ContactRelatedTasks],
+  template: `
+    <a matButton routerLink="/contacts" queryParamsHandling="preserve">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      Back to search
+    </a>
+
+    @if (contact(); as contact) {
+      <div class="mt-4 grid gap-md">
+        <app-contact-header [contact]="contact" />
+
+        @if (relatedResource.isLoading()) {
+          <p>Loading related deals and tasks ...</p>
+        }
+
+        @if (relatedResource.error(); as error) {
+          <p role="alert">{{ error.message }}</p>
+        }
+
+        <app-contact-related-deals [deals]="deals()" />
+        <app-contact-related-tasks [tasks]="tasks()" />
+      </div>
+    }
+  `,
+  host: { class: 'block' },
+})
+export class ContactDetailPage {
+  // Bound from the `:contactId` route param
+  readonly contactId = input.required<Contact['id']>();
+
+  private readonly store = inject(ContactsStore);
+
+  protected readonly contact = this.store.selectContactById(this.contactId);
+  protected readonly relatedResource = this.store.getRelatedResource(this.contactId);
+
+  protected readonly deals = computed(() => this.relatedResource.value()?.deals ?? []);
+  protected readonly tasks = computed(() => this.relatedResource.value()?.tasks ?? []);
+}
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\pages\contact-detail-page\contact-detail-page.ts with 1996 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:17Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="create"><details>
+<summary>Tool use: **create**</summary>
+
+create a new file at C:\Projects\asseco-angular-1226\src\app\features\contacts\contacts.routes.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\contacts.routes.ts`
+
+```typescript
+import { inject } from '@angular/core';
+import { RedirectCommand, ResolveFn, Route, Router } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { ContactsStore } from './data/contacts.store';
+import { Contact } from './model/contact';
+import { ContactDetailPage } from './pages/contact-detail-page/contact-detail-page';
+import { ContactsSearchPage } from './pages/contacts-search-page/contacts-search-page';
+
+// Fills the store cache before the page renders; failures (404) go back to the search
+const contactResolver: ResolveFn<Contact> = (route) => {
+  const router = inject(Router);
+  return inject(ContactsStore)
+    .loadContact(route.paramMap.get('contactId') ?? '')
+    .pipe(catchError(() => of(new RedirectCommand(router.parseUrl('/contacts')))));
+};
+
+export default [
+  {
+    path: '', /* app routes -> /contacts?q= */
+    component: ContactsSearchPage,
+  },
+  {
+    path: ':contactId',
+    component: ContactDetailPage,
+    resolve: { contact: contactResolver },
+  },
+] satisfies Route[];
+```
+
+**Result:**
+
+```
+Created file C:\Projects\asseco-angular-1226\src\app\features\contacts\contacts.routes.ts with 1046 characters
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:24Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm checking whether `matButton` on an `<a>` needs MatAnchor, since MatButton's selector might only cover button elements. The deal-details page uses MatButton on a button, and I think MatAnchor's selector covers the `a[matButton]` case, so importing it should be fine. I'm also looking at the `ResolveFn<Contact>` return type, which has to allow a RedirectCommand.
+
+I'm now moving to the app routes and the deals updates. The deal-details page pulls from ContactsStore, and the deal editor calls contact methods on DealsStore, which I need to remove from DealsStore and DealsAPI.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:25Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\app.routes.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\app.routes.ts`
+
+```diff
+-import { Routes } from '@angular/router';
+-import { DealsListPage } from './features/deals/pages/deals-list-page/deals-list-page';
+-import { DealTasksList } from './features/deals/ui/deal-tasks-list/deal-tasks-list';
+-import { DealDetails } from './features/deals/ui/deal-details/deal-details';
+-import { DealEditor } from './features/deals/ui/deal-editor/deal-editor';
+-import { PageNotFound } from './core/pages/page-not-found/page-not-found';
+-
+-export const routes: Routes = [
+-  {
+-    path: '',
+-    redirectTo: '/deals',
+-    pathMatch: 'full',
+-  },
+-  {
+-    path: 'deals',
+-    loadChildren: () => import('./features/deals/deals.routes'),
+-  },
+-  {
+-    path: 'contacts',
+-    component: DealTasksList,
+-  },
++import { Routes } from '@angular/router';
++import { PageNotFound } from './core/pages/page-not-found/page-not-found';
++
++export const routes: Routes = [
++  {
++    path: '',
++    redirectTo: '/deals',
++    pathMatch: 'full',
++  },
++  {
++    path: 'deals',
++    loadChildren: () => import('./features/deals/deals.routes'),
++  },
++  {
++    path: 'contacts',
++    loadChildren: () => import('./features/contacts/contacts.routes'),
++  },
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\app.routes.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:26Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts`
+
+```diff
+-import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
+-import { DealsStore } from '@feature/deals/data/deals.store';
+-
+-@Component({
+-  imports: [CurrencyPipe, SharedUI, DealStageBadge, RouterLink],
++import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
++import { ContactsStore } from '@feature/contacts';
++
++@Component({
++  imports: [CurrencyPipe, SharedUI, DealStageBadge, RouterLink],
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:33Z)**_
+
+<think><details><summary>Thought Process</summary>
+I realized deal-details also needs DealsStore for selectDealById, which I had accidentally removed along with its import. I'll put both imports back.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:34Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts`
+
+```diff
+-import { ContactsStore } from '@feature/contacts';
++import { ContactsStore } from '@feature/contacts';
++import { DealsStore } from '@feature/deals/data/deals.store';
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:34Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts`
+
+```diff
+-              <a href="#" class="underline">{{ contactName() }}</a>
++              <a class="underline" [routerLink]="['/contacts', contactId()]">{{ contactName() }}</a>
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:35Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts`
+
+```diff
+-  private readonly store = inject(DealsStore);
+-
+-  readonly deal = this.store.selectDealById(this.dealId);
+-
+-  contactId = computed(() => this.deal()?.contactId);
+-  contactResource = this.store.getContactResource(this.contactId);
+-  contactName = this.store.selectContactName(this.contactId);
++  private readonly store = inject(DealsStore);
++  private readonly contactsStore = inject(ContactsStore);
++
++  readonly deal = this.store.selectDealById(this.dealId);
++
++  contactId = computed(() => this.deal()?.contactId);
++  contactResource = this.contactsStore.getContactResource(this.contactId);
++  contactName = this.contactsStore.selectContactName(this.contactId);
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-details\deal-details.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:34Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts`
+
+```diff
+-  private readonly store = inject(DealsStore);
+-  private readonly router = inject(Router);
+-
+-  readonly deal = this.store.selectDealById(this.dealId);
+-
+-  contactId = computed(() => this.deal()?.contactId);
+-  contactResource = this.store.getContactResource(this.contactId);
+-  contactName = this.store.selectContactName(this.contactId);
++  private readonly store = inject(DealsStore);
++  private readonly contactsStore = inject(ContactsStore);
++  private readonly router = inject(Router);
++
++  readonly deal = this.store.selectDealById(this.dealId);
++
++  contactId = computed(() => this.deal()?.contactId);
++  contactResource = this.contactsStore.getContactResource(this.contactId);
++  contactName = this.contactsStore.selectContactName(this.contactId);
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:35Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts`
+
+```diff
+-import { DealsStore } from '@feature/deals/data/deals.store';
++import { DealsStore } from '@feature/deals/data/deals.store';
++import { ContactsStore } from '@feature/contacts';
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\ui\deal-editor\deal-editor.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:44Z)**_
+
+Now strip the contact logic out of `DealsStore` and `DealsAPI`.
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:44Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts`
+
+```diff
+-  // Contact entity cache, updated immutably on load
+-  private readonly contactsCache = signal<ContactsById>({});
+-  readonly contactsById = this.contactsCache.asReadonly();
+-
+-  // Component local instances
+-  getContactResource = (id: Signal<Contact['id'] | undefined>) =>
+-    rxResource({
+-      params: () => (id() ? { id: id()! } : undefined),
+-      stream: ({ params }) =>
+-        this.dealsAPI.fetchContactById(params.id).pipe(tap((contact) => this.upsertContact(contact))),
+-    });
+-
+-  selectContactName(id: Signal<Contact['id'] | undefined>) {
+-    return computed(() => {
+-      const key = id();
+-      const contact = key ? this.contactsById()[key] : undefined;
+-      return contact ? `${contact.firstName} ${contact.lastName}` : ' No info ';
+-    });
+-  }
+-
+-  private upsertContact(contact: Contact) {
+-    this.contactsCache.update((cache) => ({ ...cache, [contact.id]: contact }));
+-  }
+-
+-  private upsertDeal(deal: Deal) {
++  private upsertDeal(deal: Deal) {
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:45Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts`
+
+```diff
+-type DealsById = Readonly<Record<Deal['id'], Deal>>;
+-type Contact = Required<components['schemas']['Contact']>;
+-type ContactsById = Readonly<Record<Contact['id'], Contact>>;
+-
++type DealsById = Readonly<Record<Deal['id'], Deal>>;
++
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:45Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\core\api\deals-api.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\core\api\deals-api.ts`
+
+```diff
+-  saveDeal(id: string, draft: components['schemas']['DealUpdateRequest']) {
+-    return this.http.put<Deal>('/deals/' + id, draft);
+-  }
+-
+-  fetchContactById(id: string) {
+-    return this.http.get<Contact>('/contacts/' + id, {});
+-  }
+-}
+-
+-type Contact = Required<components['schemas']['Contact']>;
++  saveDeal(id: string, draft: components['schemas']['DealUpdateRequest']) {
++    return this.http.put<Deal>('/deals/' + id, draft);
++  }
++}
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\core\api\deals-api.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:31:46Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts`
+
+```diff
+-import { computed, inject, Service, Signal, signal } from '@angular/core';
+-import { rxResource } from '@angular/core/rxjs-interop';
+-import { DealsAPI } from '@core/api/deals-api';
+-import { components } from '@core/model/api.model';
+-import { tap, throwError } from 'rxjs';
++import { computed, inject, Service, Signal, signal } from '@angular/core';
++import { rxResource } from '@angular/core/rxjs-interop';
++import { DealsAPI } from '@core/api/deals-api';
++import { tap, throwError } from 'rxjs';
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:00Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Build to type-check
+
+```powershell
+cd C:\Projects\asseco-angular-1226; npx ng build --configuration development 2>&1 | Select-Object -Last 60
+```
+
+**Result:**
+
+```text
+> Building...
+√ Building...
+Initial chunk files | Names           |  Raw size
+chunk-VYA5K35B.js   | -               |   1.90 MB | 
+styles.css          | styles          | 243.76 kB | 
+main.js             | main            |  41.97 kB | 
+chunk-CYRAONGR.js   | -               |   1.63 kB | 
+
+                    | Initial total   |   2.19 MB
+
+Lazy chunk files    | Names           |  Raw size
+chunk-CJBG7YNM.js   | deals-routes    | 916.79 kB | 
+chunk-LTOZ6EAI.js   | -               | 582.38 kB | 
+chunk-SE4SCS2Q.js   | contacts-routes |  61.12 kB | 
+
+Application bundle generation complete. [7.999 seconds] - 2026-12-18T15:32:00.202Z
+
+Output location: C:\Projects\asseco-angular-1226\dist\asseco
+<shellId: 16 completed with exit code 0>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:04Z)**_
+
+<think><details><summary>Thought Process</summary>
+The build came through clean on the first try, and the lazy chunk circularity check looks fine. Next I want to start the server and `ng serve` and verify things in the browser. I also need to confirm whether `dist/` is tracked, since it already existed and is probably gitignored, and check git status later. Before starting anything, I'll look at the scripts in `server/package.json` and see whether something is already listening on port 4200 or 3000.
+</details></think>
+
+Build passes. Now I'll run the app against the mock server to verify it in a browser.
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:11Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Check server scripts, ports, git status
+
+```powershell
+cd C:\Projects\asseco-angular-1226; (Get-Content server\package.json | Select-String '"(dev|start)"'); foreach ($p in 3000,4200) { "$p : " + [bool](Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue) }; git status --short | Select-Object -First 40
+```
+
+**Result:**
+
+```text
+    "start": "tsx watch src/index.ts",
+    "dev": "tsx watch src/index.ts"
+3000 : True
+4200 : True
+ M docs/ai-sessions/2026-12-18_15-11-55Z-localhost-4200-contacts-search.md
+ M src/app/app.routes.ts
+ M src/app/core/api/deals-api.ts
+ M src/app/features/deals/data/deals.store.ts
+ M src/app/features/deals/model/task.ts
+ M src/app/features/deals/ui/deal-details/deal-details.ts
+ M src/app/features/deals/ui/deal-editor/deal-editor.ts
+ M tsconfig.json
+?? src/app/features/contacts/
+?? src/app/features/deals/index.ts
+<shellId: 17 completed with exit code 0>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:15Z)**_
+
+<think><details><summary>Thought Process</summary>
+Both servers are already up, and the dev server's watch mode will pick up any changes. I'll drive the browser through playwright, either via runPlaywrightCode or the browser tools, but first I need to load the deferred tool search to find the right one.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:16Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="tool_search_tool"><details>
+<summary>Tool use: **tool_search_tool**</summary>
+
+openBrowserPage screenshotPage readPage navigatePage clickElement typeInPage
+
+**Input:**
+
+- query: `openBrowserPage screenshotPage readPage navigatePage clickElement typeInPage`
+
+**Result:**
+
+```json
+[
+  "screenshotPage",
+  "readPage",
+  "clickElement",
+  "typeInPage",
+  "navigatePage"
+]
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:18Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="tool_search_tool"><details>
+<summary>Tool use: **tool_search_tool**</summary>
+
+openBrowserPage
+
+**Input:**
+
+- query: `openBrowserPage`
+
+**Result:**
+
+```json
+[
+  "openBrowserPage",
+  "readPage",
+  "screenshotPage",
+  "runPlaywrightCode",
+  "navigatePage"
+]
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:21Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="openBrowserPage"><details>
+<summary>Tool use: **openBrowserPage**</summary>
+
+http://localhost:4200/contacts
+
+**Input:**
+
+- forceNew: `true`
+- url: `http://localhost:4200/contacts`
+
+**Result:**
+
+```
+Page ID: 2202a954-769f-447d-9830-93250a20a15c
+
+Summary:
+
+Page Title: Asseco
+URL: http://localhost:4200/contacts
+Snapshot: 
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - heading "ASSECO" [level=1] [ref=e5]
+      - generic [ref=e6]:
+        - link "Contacts" [ref=e7] [cursor=pointer]:
+          - /url: /contacts
+        - link "Deals" [ref=e8] [cursor=pointer]:
+          - /url: /deals
+      - button "Login" [ref=e9]:
+        - generic [ref=e10]: Login
+    - paragraph [ref=e14]: deal-tasks-list works!
+  - generic [ref=e17]:
+    - generic [ref=e18]: "TS2307: Cannot find module '@feature/contacts' or its corresponding type declarations."
+    - generic [ref=e19]: C:/Projects/asseco-angular-1226/src/app/features/deals/ui/deal-details/deal-details.ts:8:30
+    - generic [ref=e21]: Click outside, press Esc key, or fix the code to dismiss.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:24Z)**_
+
+<think><details><summary>Thought Process</summary>
+The dev server on 4200 hasn't picked up the tsconfig change, so it's probably stale and needs a restart. That port is likely the user's own server, so rather than touch it I'll start a separate ng serve on port 4300, which will read the config fresh. The server on 3000 doesn't need to change. I can run it attached and async, then stop it afterward.
+</details></think>
+
+The existing dev server on 4200 cached the old `tsconfig.json`, so I'll start my own instance on another port.
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:24Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Serve app on port 4300
+
+```powershell
+cd C:\Projects\asseco-angular-1226; npx ng serve --port 4300 2>&1
+```
+
+**Result:**
+
+```text
+<command started in background with shellId: serve4300>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:46Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="read_powershell"><details>
+<summary>Tool use: **read_powershell**</summary>
+
+Waiting up to 20 seconds for command output
+
+**Input:**
+
+- delay: `20`
+- shellId: `serve4300`
+
+**Result:**
+
+```text
+> Building...
+√ Building...
+Initial chunk files | Names           |  Raw size
+styles.css          | styles          | 243.76 kB | 
+main.js             | main            |  10.18 kB | 
+chunk-CMLGKD6E.js   | -               |   1.74 kB | 
+chunk-CZJLB7T5.js   | -               |   1.13 kB | 
+
+                    | Initial total   | 256.81 kB
+
+Lazy chunk files    | Names           |  Raw size
+chunk-MNERPWSP.js   | contacts-routes |  73.58 kB | 
+chunk-75KKOXRW.js   | deals-routes    |  47.14 kB | 
+chunk-VXJE7V3Y.js   | -               |  18.32 kB | 
+
+Application bundle generation complete. [6.843 seconds] - 2026-12-18T15:32:34.616Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+16:32:34 [vite] (client) Re-optimizing dependencies because vite config has changed
+  ➜  Local:   http://localhost:4300/
+<command with shellId: serve4300 is still running after 20 seconds. The command is still running. Use read_powershell to continue waiting for output, or stop_powershell to stop it.>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:51Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="navigatePage"><details>
+<summary>Tool use: **navigatePage**</summary>
+
+http://localhost:4300/contacts
+
+**Input:**
+
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+- url: `http://localhost:4300/contacts`
+
+**Result:**
+
+```
+Result: {"_type":"Response","_guid":"response@07c07b2998ce3bbabd5e4d4e017a1314"}
+Page Title: Asseco
+URL: http://localhost:4300/contacts
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e13]:
+    - heading "Contacts" [level=2] [ref=e14]
+    - generic [ref=e15]:
+      - search [ref=e17]:
+        - generic [ref=e20]:
+          - img [ref=e22]: search
+          - generic [ref=e23]:
+            - generic [ref=e24]: Search contacts
+            - searchbox "Search contacts" [ref=e25]
+        - button "Search" [ref=e26]:
+          - generic [ref=e27]: Search
+      - button "Advanced Search" [ref=e31]
+      - region "Contacts" [ref=e32]:
+        - list "Contacts" [ref=e34]:
+          - listitem [ref=e35]:
+            - link "Anna Kowalska Tech Solutions Sp. z o.o. anna.kowalska@example.com Customer" [ref=e37] [cursor=pointer]:
+              - /url: /contacts/c1
+              - generic [ref=e38]:
+                - generic [ref=e40]: AK
+                - generic [ref=e41]:
+                  - generic [ref=e42]: Anna Kowalska
+                  - generic [ref=e43]: Tech Solutions Sp. z o.o.
+                  - generic [ref=e44]: anna.kowalska@example.com
+              - generic [ref=e46]: Customer
+          - listitem [ref=e47]:
+            - link "Marek Nowak DataFlow Inc. marek.nowak@example.com Lead" [ref=e49] [cursor=pointer]:
+              - /url: /contacts/c2
+              - generic [ref=e50]:
+                - generic [ref=e52]: MN
+                - generic [ref=e53]:
+                  - generic [ref=e54]: Marek Nowak
+                  - generic [ref=e55]: DataFlow Inc.
+                  - generic [ref=e56]: marek.nowak@example.com
+              - generic [ref=e58]: Lead
+       
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:53Z)**_
+
+<think><details><summary>Thought Process</summary>
+The page works, though every avatar is showing initials; the mock data may not include avatar URLs, even though the screenshot showed images for the first two. I'll look at the server data for that later and now try a search for "anna" with Enter.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:32:59Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="typeInPage"><details>
+<summary>Tool use: **typeInPage**</summary>
+
+**Input:**
+
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+- selector: `input[type=search]`
+- submit: `true`
+- text: `anna`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4300/contacts?q=%5Bobject%20Event%5D
+Recent events:
+- [2026-12-18T15:32:54.557Z] (requestFailed) GET request to http://localhost:3000/api/contacts?limit=100&q=anna failed: "net::ERR_ABORTED"
+Snapshot: 
+- <changed> searchbox "Search contacts" [active] [ref=e25]: "[object Event]"
+- <changed> list "Contacts" [ref=e34]:
+  - listitem [ref=e83]: No contacts found.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:07Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm tracing the bug: the search query is ending up as "[object Event]", which suggests the form submission handler is passing the event object where a string is expected. My guess is that `this.draft().q` is being overwritten with the event when Enter submits the form, even though the first request correctly sent "anna".
+
+I suspect the native `search` event bubbles up from the inner input in Chrome, so my `(search)` binding on the host element is catching both the output and the DOM event. Renaming the output to something distinct like `submitSearch` should stop the collision.
+</details></think>
+
+The native `search` DOM event from `<input type="search">` bubbles into my output of the same name. I'll rename the output.
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:09Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-search-form\contact-search-form.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-search-form\contact-search-form.ts`
+
+```diff
+-  readonly search = output<string>();
++  // Not named `search`: it would also catch the native, bubbling `search` DOM event
++  readonly submitted = output<string>();
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-search-form\contact-search-form.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:09Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-search-form\contact-search-form.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-search-form\contact-search-form.ts`
+
+```diff
+-        this.search.emit(this.draft().q.trim());
++        this.submitted.emit(this.draft().q.trim());
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\contacts\ui\contact-search-form\contact-search-form.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:08Z)**_
+
+<tool-use data-tool-type="write" data-tool-name="edit"><details>
+<summary>Tool use: **edit**</summary>
+
+edit the file at C:\Projects\asseco-angular-1226\src\app\features\contacts\pages\contacts-search-page\contacts-search-page.ts.
+
+Path: `C:\Projects\asseco-angular-1226\src\app\features\contacts\pages\contacts-search-page\contacts-search-page.ts`
+
+```diff
+-(search)="onSearch($event)"
++(submitted)="onSearch($event)"
+```
+
+**Result:**
+
+```
+File C:\Projects\asseco-angular-1226\src\app\features\contacts\pages\contacts-search-page\contacts-search-page.ts updated with changes.
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:08Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="navigatePage"><details>
+<summary>Tool use: **navigatePage**</summary>
+
+http://localhost:4300/contacts
+
+**Input:**
+
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+- url: `http://localhost:4300/contacts`
+
+**Result:**
+
+```
+Result: {"_type":"Response","_guid":"response@ce8bf139899bfdb915ccc49dd49e6bb1"}
+Page Title: Asseco
+URL: http://localhost:4300/contacts
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e13]:
+    - heading "Contacts" [level=2] [ref=e14]
+    - generic [ref=e15]:
+      - search [ref=e17]:
+        - generic [ref=e20]:
+          - img [ref=e22]: search
+          - generic [ref=e23]:
+            - generic [ref=e24]: Search contacts
+            - searchbox "Search contacts" [ref=e25]
+        - button "Search" [ref=e26]:
+          - generic [ref=e27]: Search
+      - button "Advanced Search" [ref=e31]
+      - region "Contacts" [ref=e32]:
+        - list "Contacts" [ref=e34]:
+          - listitem [ref=e35]:
+            - link "Anna Kowalska Tech Solutions Sp. z o.o. anna.kowalska@example.com Customer" [ref=e37] [cursor=pointer]:
+              - /url: /contacts/c1
+              - generic [ref=e38]:
+                - generic [ref=e40]: AK
+                - generic [ref=e41]:
+                  - generic [ref=e42]: Anna Kowalska
+                  - generic [ref=e43]: Tech Solutions Sp. z o.o.
+                  - generic [ref=e44]: anna.kowalska@example.com
+              - generic [ref=e46]: Customer
+          - listitem [ref=e47]:
+            - link "Marek Nowak DataFlow Inc. marek.nowak@example.com Lead" [ref=e49] [cursor=pointer]:
+              - /url: /contacts/c2
+              - generic [ref=e50]:
+                - generic [ref=e52]: MN
+                - generic [ref=e53]:
+                  - generic [ref=e54]: Marek Nowak
+                  - generic [ref=e55]: DataFlow Inc.
+                  - generic [ref=e56]: marek.nowak@example.com
+              - generic [ref=e58]: Lead
+       
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:12Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="typeInPage"><details>
+<summary>Tool use: **typeInPage**</summary>
+
+**Input:**
+
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+- selector: `input[type=search]`
+- submit: `true`
+- text: `anna`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4300/contacts?q=anna
+Recent events:
+- [1969-12-31T23:59:59.999Z] (requestFailed) GET request to http://localhost:4300/contacts failed: "net::ERR_ABORTED"
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e13]:
+    - heading "Contacts" [level=2] [ref=e14]
+    - generic [ref=e15]:
+      - search [ref=e17]:
+        - generic [ref=e20]:
+          - img [ref=e22]: search
+          - generic [ref=e23]:
+            - generic [ref=e24]: Search contacts
+            - searchbox "Search contacts" [active] [ref=e25]: anna
+        - button "Search" [ref=e26]:
+          - generic [ref=e27]: Search
+      - button "Advanced Search" [ref=e31]
+      - region "Contacts" [ref=e32]:
+        - list "Contacts" [ref=e34]:
+          - listitem [ref=e35]:
+            - link "Anna Kowalska Tech Solutions Sp. z o.o. anna.kowalska@example.com Customer" [ref=e37] [cursor=pointer]:
+              - /url: /contacts/c1?q=anna
+              - generic [ref=e38]:
+                - generic [ref=e40]: AK
+                - generic [ref=e41]:
+                  - generic [ref=e42]: Anna Kowalska
+                  - generic [ref=e43]: Tech Solutions Sp. z o.o.
+                  - generic [ref=e44]: anna.kowalska@example.com
+              - generic [ref=e46]: Customer
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:14Z)**_
+
+Search works and syncs with the URL. Now the detail page and "Back to search".
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:15Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="clickElement"><details>
+<summary>Tool use: **clickElement**</summary>
+
+**Input:**
+
+- element: `Anna Kowalska card`
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+- selector: `a[href="/contacts/c1?q=anna"]`
+
+**Result:**
+
+```
+Page Title: Asseco
+URL: http://localhost:4300/contacts/c1?q=anna
+Snapshot: 
+- <changed> generic [ref=e3]:
+  - ref=e4 [unchanged]
+  - generic [ref=e47]:
+    - link "Back to search" [ref=e48] [cursor=pointer]:
+      - /url: /contacts?q=anna
+      - img [ref=e49]: arrow_back
+      - generic [ref=e50]: Back to search
+    - generic [ref=e53]:
+      - generic [ref=e55]:
+        - generic [ref=e57]: AK
+        - generic [ref=e58]:
+          - generic [ref=e59]:
+            - generic [ref=e60]:
+              - heading "Anna Kowalska" [level=2] [ref=e61]
+              - generic [ref=e63]: Customer
+            - paragraph [ref=e64]: Tech Solutions Sp. z o.o.
+          - generic [ref=e65]:
+            - generic [ref=e66]:
+              - term [ref=e67]: Email
+              - link "anna.kowalska@example.com" [ref=e68] [cursor=pointer]:
+                - /url: mailto:anna.kowalska@example.com
+            - generic [ref=e69]:
+              - term [ref=e70]: Phone
+              - definition [ref=e71]: +48 600 100 200
+            - generic [ref=e72]:
+              - term [ref=e73]: Created
+              - definition [ref=e74]: June 15, 2025
+            - generic [ref=e75]:
+              - term [ref=e76]: Status
+              - definition [ref=e77]: Customer
+            - generic [ref=e78]:
+              - term [ref=e79]: Notes
+              - definition [ref=e80]: Key account, prefers email contact.
+      - region "Related Deals" [ref=e82]:
+        - heading "Related Deals" [level=3] [ref=e83]
+        - list [ref=e84]:
+          - listitem [ref=e85]:
+            - link "123 Annual enterprise license for 50 seats. Awaiting legal review. $48,000 Negotiation" [ref=e86] [cursor=pointer]:
+              - /url: /deals/d1
+              - generic [ref=e87]:
+                - generic [ref=e88]: "123"
+                - generic [ref=e89]: Annual enterprise license for 50 seats. Awaiting legal review.
+              - generic [ref=e90]:
+                - generic [ref=e91]: $48,000
+             
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:18Z)**_
+
+<think><details><summary>Thought Process</summary>
+The deal title still reads "123," which suggests the user changed it earlier in the in-memory server. The task list for d1 is empty, so the server's task data may have been removed. I want to confirm that with a curl request, and I'll take a screenshot too. I should check whether the request needs the "Bearer [REDACTED:curl-auth-header]" auth token first.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:24Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Check server tasks and contact data
+
+```powershell
+curl.exe -s -H "Authorization: Bearer [REDACTED:curl-auth-header]" http://localhost:3000/api/deals/d1/tasks; ""; curl.exe -s -H "Authorization: Bearer [REDACTED:curl-auth-header]" http://localhost:3000/api/contacts/c1
+```
+
+**Result:**
+
+```text
+[]
+{"id":"c1","firstName":"Anna","lastName":"Kowalska","email":"anna.kowalska@example.com","phone":"+48 600 100 200","company":"Tech Solutions Sp. z o.o.","status":"customer","avatarUrl":"","notes":"Key account, prefers email contact.","createdAt":"2025-06-15T10:30:00Z"}
+<shellId: 18 completed with exit code 0>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:19Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="screenshotPage"><details>
+<summary>Tool use: **screenshotPage**</summary>
+
+**Input:**
+
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+
+**Result:**
+
+```
+Tool produced the attached image
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:29Z)**_
+
+<think><details><summary>Thought Process</summary>
+The dark theme looks right, and the avatar fallback is working since the avatar URL comes back empty. The task list for the first contact is empty because that user was deleted, so I'll switch to contact c2 and check its tasks instead. I'll also cover the advanced filters, the Back to search link, and the redirect for an unknown id, running each step in order through Playwright.
+</details></think>
+
+Detail page renders correctly (server's d1 tasks are empty at runtime). Now checking tasks on another contact, advanced filters, back navigation and the 404 redirect.
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:33Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="runPlaywrightCode"><details>
+<summary>Tool use: **runPlaywrightCode**</summary>
+
+**Input:**
+
+- code:
+
+```
+const out = {};
+await page.goto('http://localhost:4300/contacts/c2');
+await page.waitForSelector('app-contact-related-tasks li');
+out.c2tasks = await page.locator('app-contact-related-tasks li').allInnerTexts();
+await page.getByRole('link', { name: 'Back to search' }).click();
+await page.waitForURL('**/contacts');
+out.backUrl = page.url();
+await page.getByRole('button', { name: 'Advanced Search' }).click();
+await page.getByLabel('Company').fill('data');
+await page.getByRole('button', { name: 'Add Filter' }).click();
+await page.getByRole('button', { name: 'Apply Filters' }).click();
+await page.waitForTimeout(300);
+out.filtered = await page.locator('app-contact-card').allInnerTexts();
+await page.getByRole('button', { name: 'Clear All' }).click();
+await page.waitForTimeout(300);
+out.cleared = (await page.locator('app-contact-card').count());
+await page.goto('http://localhost:4300/contacts/nope');
+await page.waitForTimeout(1500);
+out.nopeUrl = page.url();
+return out;
+```
+
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+- timeoutMs: `30000`
+
+**Result:**
+
+```
+Result: {"c2tasks":["No related tasks."],"backUrl":"http://localhost:4300/contacts","filtered":["MN\nMarek Nowak\nDataFlow Inc.\nmarek.nowak@example.com\nLead"],"cleared":4,"nopeUrl":"http://localhost:4300/contacts"}
+Page Title: Asseco
+URL: http://localhost:4300/contacts
+Recent events:
+- [2026-12-18T15:33:31.522Z] (console) [error] Failed to load resource: the server responded with a status of 404 (Not Found)
+Snapshot: 
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - heading "ASSECO" [level=1] [ref=e5]
+      - generic [ref=e6]:
+        - link "Contacts" [ref=e7] [cursor=pointer]:
+          - /url: /contacts
+        - link "Deals" [ref=e8] [cursor=pointer]:
+          - /url: /deals
+      - button "Login" [ref=e9]:
+        - generic [ref=e10]: Login
+    - generic [ref=e13]:
+      - heading "Contacts" [level=2] [ref=e14]
+      - generic [ref=e15]:
+        - search [ref=e17]:
+          - generic [ref=e20]:
+            - img [ref=e22]: search
+            - generic [ref=e23]:
+              - generic [ref=e24]: Search contacts
+              - searchbox "Search contacts" [ref=e25]
+          - button "Search" [ref=e26]:
+            - generic [ref=e27]: Search
+        - button "Advanced Search" [ref=e31]
+        - region "Contacts" [ref=e32]:
+          - list "Contacts" [ref=e34]:
+            - listitem [ref=e35]:
+              - link "Anna Kowalska Tech Solutions Sp. z o.o. anna.kowalska@example.com Customer" [ref=e37] [cursor=pointer]:
+                - /url: /contacts/c1
+                - generic [ref=e38]:
+                  - generic [ref=e40]: AK
+                  - generic [ref=e41]:
+                    - generic [ref=e42]: Anna Kowalska
+                    - generic [ref=e43]: Tech Solutions Sp. z o.o.
+                    - generic [ref=e44]: anna.kowalska@example.com
+                - generic [ref=e46]: Customer
+            - listitem [ref=e47]:
+              - link "Marek Nowak DataFlow Inc. marek.nowak@example.com Lead" [ref=e49] [
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:36Z)**_
+
+<think><details><summary>Thought Process</summary>
+Everything checks out so far: the filters, the back navigation, and the 404 redirect with its snackbar. The empty tasks for c2 are odd, though, since d2 seems to have a task, so the server's in-memory state may have been cleared. I haven't yet verified the path where tasks actually come back populated. I'll check `/deals/d2/tasks` first, and if it's empty I'd rather not add and delete data on the user's running server without asking.
+
+I'm weighing a quick POST-then-DELETE on d2 to confirm the non-empty task path, since that would restore the server's state afterward.
+</details></think>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:49Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Add temporary task to verify related tasks UI
+
+```powershell
+$h=@{Authorization='Bearer [REDACTED:curl-auth-header]'}
+Invoke-RestMethod http://localhost:3000/api/deals/d2/tasks -Headers $h | ConvertTo-Json
+$t = Invoke-RestMethod http://localhost:3000/api/deals/d2/tasks -Method Post -Headers $h -ContentType 'application/json' -Body '{"title":"TEMP verify task","dueDate":"2026-03-15","priority":"high"}'
+$t.id
+```
+
+**Result:**
+
+```text
+[]
+e4a01caf-7359-478c-b688-232e26990057
+<shellId: 19 completed with exit code 0>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:52Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="runPlaywrightCode"><details>
+<summary>Tool use: **runPlaywrightCode**</summary>
+
+**Input:**
+
+- code:
+
+```
+await page.goto('http://localhost:4300/contacts/c2');
+await page.waitForSelector('app-contact-related-tasks li');
+const txt = await page.locator('app-contact-related-tasks li').allInnerTexts();
+await page.locator('app-contact-related-tasks').scrollIntoViewIfNeeded();
+return txt;
+```
+
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+
+**Result:**
+
+```
+Result: ["TEMP verify task\nDue: March 15, 2026\nhigh"]
+Page Title: Asseco
+URL: http://localhost:4300/contacts/c2
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e13]:
+    - link "Back to search" [ref=e14] [cursor=pointer]:
+      - /url: /contacts
+      - img [ref=e15]: arrow_back
+      - generic [ref=e16]: Back to search
+    - generic [ref=e19]:
+      - generic [ref=e21]:
+        - generic [ref=e23]: MN
+        - generic [ref=e24]:
+          - generic [ref=e25]:
+            - generic [ref=e26]:
+              - heading "Marek Nowak" [level=2] [ref=e27]
+              - generic [ref=e29]: Lead
+            - paragraph [ref=e30]: DataFlow Inc.
+          - generic [ref=e31]:
+            - generic [ref=e32]:
+              - term [ref=e33]: Email
+              - link "marek.nowak@example.com" [ref=e34] [cursor=pointer]:
+                - /url: mailto:marek.nowak@example.com
+            - generic [ref=e35]:
+              - term [ref=e36]: Phone
+              - definition [ref=e37]: +48 601 200 300
+            - generic [ref=e38]:
+              - term [ref=e39]: Created
+              - definition [ref=e40]: September 1, 2025
+            - generic [ref=e41]:
+              - term [ref=e42]: Status
+              - definition [ref=e43]: Lead
+            - generic [ref=e44]:
+              - term [ref=e45]: Notes
+              - definition [ref=e46]: Met at conference. Interested in enterprise plan.
+      - region "Related Deals" [ref=e48]:
+        - heading "Related Deals" [level=3] [ref=e49]
+        - list [ref=e50]:
+          - listitem [ref=e51]:
+            - link "SAVED TITLE 3-month pilot for data integration module. $12,000 New" [ref=e52] [cursor=pointer]:
+              - /url: 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:52Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="screenshotPage"><details>
+<summary>Tool use: **screenshotPage**</summary>
+
+**Input:**
+
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+
+**Result:**
+
+```
+Tool produced the attached image
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:57Z)**_
+
+<think><details><summary>Thought Process</summary>
+The deal badge "New" is unstyled, but that was already like that before my changes. Next I'll remove the temp task, stop my server, and confirm the deals page still works, including the contact name link on deal details. After that I'll run a quick Playwright check on /deals/d1, then a final build and cleanup.
+</details></think>
+
+Everything works. Cleaning up the temp task and verifying the deals page still resolves the contact name.
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:34:16Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Delete temporary verification task
+
+```powershell
+$h=@{Authorization='Bearer [REDACTED:curl-auth-header]'}
+Invoke-RestMethod http://localhost:3000/api/deals/d2/tasks/e4a01caf-7359-478c-b688-232e26990057 -Method Delete -Headers $h | Out-Null
+(Invoke-RestMethod http://localhost:3000/api/deals/d2/tasks -Headers $h).Count
+```
+
+**Result:**
+
+```text
+0
+<shellId: 20 completed with exit code 0>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:33:58Z)**_
+
+<tool-use data-tool-type="generic" data-tool-name="runPlaywrightCode"><details>
+<summary>Tool use: **runPlaywrightCode**</summary>
+
+**Input:**
+
+- code:
+
+```
+await page.goto('http://localhost:4300/deals/d1');
+await page.waitForSelector('app-deal-details a.underline');
+const link = page.locator('app-deal-details a.underline');
+await page.waitForFunction(() => !document.querySelector('app-deal-details')?.textContent?.includes('No info'));
+return { text: await link.innerText(), href: await link.getAttribute('href') };
+```
+
+- pageId: `2202a954-769f-447d-9830-93250a20a15c`
+
+**Result:**
+
+```
+Result: {"text":"Anna Kowalska","href":"/contacts/c1"}
+Page Title: Asseco
+URL: http://localhost:4300/deals/d1
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e13]:
+    - heading "Deals" [level=2] [ref=e14]
+    - generic [ref=e15]:
+      - region "Deals" [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e23]:
+            - generic [ref=e24]: Filter deals
+            - searchbox "Filter deals" [ref=e25]
+          - link "New deal" [ref=e27] [cursor=pointer]:
+            - /url: /deals/new
+            - img [ref=e28]: add
+          - list "Deals" [ref=e31]:
+            - listitem [ref=e32]:
+              - link "123 $48,000.00 Negotiation" [ref=e34] [cursor=pointer]:
+                - /url: /deals/d1
+                - generic [ref=e35]:
+                  - generic [ref=e36]: "123"
+                  - generic [ref=e37]: $48,000.00
+                - generic [ref=e39]: Negotiation
+            - listitem [ref=e40]:
+              - link "SAVED TITLE $12,000.00 New" [ref=e42] [cursor=pointer]:
+                - /url: /deals/d2
+                - generic [ref=e43]:
+                  - generic [ref=e44]: SAVED TITLE
+                  - generic [ref=e45]: $12,000.00
+                - generic [ref=e47]: New
+            - listitem [ref=e48]:
+              - link "Design Workshop — Creative Agency $5,000.00 Proposal" [ref=e50] [cursor=pointer]:
+                - /url: /deals/d3
+                - generic [ref=e51]:
+                  - generic [ref=e52]: Design Workshop — Creative Agency
+                  - generic [ref=e53]: $5,000.00
+                - generic [ref=e55]: Proposal
+            - listitem [ref=e56]:
+              - link "Renewal — BuildRight $24,000.00 Closed 
+… (output truncated)
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:34:18Z)**_
+
+Deals still resolves the contact through the new store (and now links to the contact). Stopping my temporary dev server and running a final build.
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:34:18Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="stop_powershell"><details>
+<summary>Tool use: **stop_powershell**</summary>
+
+**Input:**
+
+- shellId: `serve4300`
+
+**Result:**
+
+```text
+<command with id: serve4300 stopped>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:34:29Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Final build and git status
+
+```powershell
+cd C:\Projects\asseco-angular-1226; npx ng build --configuration development 2>&1 | Select-String 'error|warn|complete'; git status --short
+```
+
+**Result:**
+
+```text
+Application bundle generation complete. [7.219 seconds] - 2026-12-18T15:34:29.385Z
+ M docs/ai-sessions/2026-12-18_15-11-55Z-localhost-4200-contacts-search.md
+ M src/app/app.routes.ts
+ M src/app/core/api/deals-api.ts
+ M src/app/features/deals/data/deals.store.ts
+ M src/app/features/deals/model/task.ts
+ M src/app/features/deals/ui/deal-details/deal-details.ts
+ M src/app/features/deals/ui/deal-editor/deal-editor.ts
+ M tsconfig.json
+?? src/app/features/contacts/
+?? src/app/features/deals/index.ts
+<shellId: 21 completed with exit code 0>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:34:38Z)**_
+
+`/contacts?q=` and `/contacts/:contactId` now work, built the same way as deals. The build passes and I checked both pages in the browser against the mock server. I did not run an accessibility (AXE) check, and I did not compare the layout to your screenshots.
+
+**New contacts feature** in [features/contacts/](C:/Projects/asseco-angular-1226/src/app/features/contacts):
+- **API and store:** [contacts.api.ts](C:/Projects/asseco-angular-1226/src/app/features/contacts/data/contacts.api.ts) and [contacts.store.ts](C:/Projects/asseco-angular-1226/src/app/features/contacts/data/contacts.store.ts), with an entity cache as planned. Related deals and tasks are composed on the client from `/deals` and `/deals/:id/tasks`, since the server has no contact endpoints for them.
+- **Search page:** the `?q=` value drives the search, so reload and back/forward keep the query. The advanced filters panel filters the loaded results on the client.
+- **Detail page:** header card, Related Deals and Related Tasks, with a "Back to search" link that keeps `q`. An unknown contact id redirects back to `/contacts` and shows the error snackbar.
+- **Routes:** [contacts.routes.ts](C:/Projects/asseco-angular-1226/src/app/features/contacts/contacts.routes.ts) is lazy-loaded from `app.routes.ts`, replacing the old placeholder.
+
+**Changes to existing code:**
+- The contact cache and lookups moved out of `DealsStore` and `DealsAPI`. Deal details and the deal editor now use `ContactsStore`, and the contact name on deal details links to `/contacts/:id`.
+- I added [deals/index.ts](C:/Projects/asseco-angular-1226/src/app/features/deals/index.ts), bare `@feature/deals` and `@feature/contacts` aliases in `tsconfig.json`, and an optional `dueDate` on `Task`.
+- The contacts barrel deliberately doesn't export anything that imports deals UI, so the two features don't import each other in a cycle.
+- The existing dev server on port 4200 had cached the old `tsconfig.json` and showed a "Cannot find module '@feature/contacts'" error. Restart it to pick up the new aliases.
+
+**Verified in the browser:**
+- Search by `anna` puts `?q=anna` in the URL, and the cards keep `q` in their links.
+- The advanced filters narrow the list, and Clear All restores all four contacts.
+- The unknown-id redirect works.
+- A temporary task I added on the server showed up under Related Tasks and was removed afterwards.
+
+**Also fixed:** the native `search` event from `<input type="search">` bubbled into my output of the same name and put `[object Event]` in the URL. The output is now called `submitted`.
+
+**Known limit:** the mock server's contacts have an empty `avatarUrl`, so every avatar shows initials. The image path is implemented but I haven't seen it render.
+
+---
+
+_**User (2026-12-18 15:35:42Z)**_
+
+ngc ts check
+
+---
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:35:53Z)**_
+
+<tool-use data-tool-type="shell" data-tool-name="powershell"><details>
+<summary>Tool use: **powershell**</summary>
+
+Run ngc type check
+
+```powershell
+cd C:\Projects\asseco-angular-1226; npx ngc -p tsconfig.app.json --noEmit 2>&1 | Select-Object -First 40; "exit: $LASTEXITCODE"
+```
+
+**Result:**
+
+```text
+exit: 0
+<shellId: 22 completed with exit code 0>
+```
+</details></tool-use>
+
+_**Agent (claude-sonnet-5.5 2026-12-18 15:35:55Z)**_
+
+`ngc -p tsconfig.app.json --noEmit` passes with no errors (exit 0). That covers the TypeScript and Angular template type checks for the whole app, including the new contacts feature.

@@ -5,6 +5,7 @@ import { SharedUI } from '@shared/ui';
 import { Deal } from '../../model/deal';
 import { DealStageLabel } from '@feature/deals/model/deal-stage-config';
 import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
+import { ContactsStore } from '@feature/contacts';
 import { DealsStore } from '@feature/deals/data/deals.store';
 
 @Component({
@@ -27,7 +28,7 @@ import { DealsStore } from '@feature/deals/data/deals.store';
             @if (contactResource.isLoading()) {
               Loading contact ..
             } @else {
-              <a href="#" class="underline">{{ contactName() }}</a>
+              <a class="underline" [routerLink]="['/contacts', contactId()]">{{ contactName() }}</a>
             }
           </info-grid-item>
           <info-grid-item>
@@ -57,10 +58,11 @@ export class DealDetails {
   readonly dealId = input.required<Deal['id']>();
 
   private readonly store = inject(DealsStore);
+  private readonly contactsStore = inject(ContactsStore);
 
   readonly deal = this.store.selectDealById(this.dealId);
 
   contactId = computed(() => this.deal()?.contactId);
-  contactResource = this.store.getContactResource(this.contactId);
-  contactName = this.store.selectContactName(this.contactId);
+  contactResource = this.contactsStore.getContactResource(this.contactId);
+  contactName = this.contactsStore.selectContactName(this.contactId);
 }

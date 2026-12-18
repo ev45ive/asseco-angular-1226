@@ -13,7 +13,9 @@
     "module": "preserve",
     "paths": {
       "@core/*": ["./src/app/core/*"],
+      "@feature/deals": ["./src/app/features/deals/index.ts"],
       "@feature/deals/*": ["./src/app/features/deals/*"],
+      "@feature/contacts": ["./src/app/features/contacts/index.ts"],
       "@feature/contacts/*": ["./src/app/features/contacts/*"],
       "@shared/*": ["./src/app/shared/*"],
       "@shared/ui": ["./src/app/shared/index"],
