@@ -17,6 +17,7 @@ import { tap } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
+import { DealsStore } from '@feature/deals/data/deals.store';
 
 @Component({
   imports: [
@@ -86,14 +87,9 @@ import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
           @if (activeMode == 'details') {
             <app-deal-details [deal]="deal" (edit)="showEditor()" />
           } @else if (activeMode == 'editor' && deal) {
-            <app-deal-editor
-              #editorRef
-              [deal]="deal"
-              (cancel)="showDetails()"
-              (save)="saveDeal($event)"
-            />
+            <app-deal-editor #editorRef [deal]="deal" (cancel)="showDetails()" />
           } @else if (activeMode == 'creator') {
-            <app-deal-editor #editorRef (cancel)="showDetails()" (save)="createDeal($event)" />
+            <app-deal-editor #editorRef (cancel)="showDetails()" />
           }
         }
       </div>
@@ -102,66 +98,27 @@ import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 })
 export class DealsListPage {
   mode = signal<'details' | 'editor' | 'creator'>('details');
-
-  deals = signal<Deal[]>([]);
-  filter = signal('');
-
-  selectedDealId = signal<Deal['id'] | undefined>('d1');
-  selectedDeal = signal<Deal | undefined>(undefined);
-
   editorRef = viewChild(HasUnsavedChanges);
 
+  selectedDealId = signal<Deal['id'] | undefined>('d1');
+
   selectDealById(id?: Deal['id'] | null) {
-    // Guard
     if (this.editorRef()?.hasUnsavedChanges()) return;
     if (id) this.selectedDealId.set(id);
   }
 
-  dealsAPI = inject(DealsAPI);
+  store = inject(DealsStore);
 
-  dealsResource = rxResource({
-    params: (ctx) => ({ filter: this.filter() }),
-    stream: ({ params }) => {
-      return this.dealsAPI.fetchDeals(params.filter);
-    },
-    defaultValue: [],
-  });
+  filter = this.store.filter;
+  dealsResource = this.store.dealsResource;
 
-  dealResource = rxResource({
-    params: (ctx) => {
-      const id = this.selectedDealId();
-      if (!id) return; // Do not send!
-
-      return { id };
-    },
-    stream: ({ params }) => {
-      return this.dealsAPI.fetchDeal(params.id);
-    },
-  });
-
-  tasks = computed(() => this.selectedDeal()?.tasks ?? []);
+  dealResource = this.store.getDealResource(this.selectedDealId);
 
   showEditor() {
     this.mode.set('editor');
   }
 
   showDetails() {
-    this.mode.set('details');
-  }
-
-  saveDeal(draft: Deal) {
-    console.log('Saving...', draft);
-
-    this.deals.update((deals) => deals.map((d) => (d.id === draft.id ? draft : d)));
-    this.selectedDealId.set(draft.id);
-    this.mode.set('details');
-  }
-
-  createDeal(draft: Deal) {
-    console.log('Saving...', draft);
-
-    this.deals.update((deals) => [...deals, { ...draft, id: crypto.randomUUID() }]);
-    this.selectedDealId.set(draft.id);
     this.mode.set('details');
   }
 }

@@ -36,17 +36,12 @@ export class DealsAPI {
     type APIDealResponse = APIDealPath['responses']['200']['content']['application/json'];
 
     return this.http.get<Required<APIDealResponse>>(`/deals/${id}`, {});
-    //   .pipe(map(this.transformDeal));
-    // .pipe(
-    //   switchMap((deal) => {
-    //     return this.fetchContactById(deal.contactId).pipe(
-    //       map((contact) => {
-    //         return { ...deal, contactName: `${contact.firstName} ${contact.lastName}` };
-    //       }),
-    //     );
-    //   }),
-    // )
   }
+
+  saveDeal(id: string, draft: components['schemas']['DealUpdateRequest']) {
+    return this.http.put<Deal>('/deals/' + id, draft);
+  }
+
   fetchContactById(id: string) {
     return this.http.get<Contact>('/contacts/' + id, {});
   }
