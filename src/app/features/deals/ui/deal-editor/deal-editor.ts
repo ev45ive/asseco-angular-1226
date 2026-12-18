@@ -13,7 +13,7 @@ import {
 import { Deal } from '../../model/deal';
 import { MatAnchor } from '@angular/material/button';
 import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
-import { form, minLength, required, FormField, applyEach } from '@angular/forms/signals';
+import { form, minLength, required, FormField, applyEach, FormRoot } from '@angular/forms/signals';
 import { Task } from '@feature/deals/model/task';
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -35,12 +35,13 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
     MatSelect,
     MatOption,
     MatCheckbox,
+    FormRoot,
   ],
   selector: 'app-deal-editor',
   styles: ``,
   template: `
     <!-- <form></form> -->
-    <form class="grid gap-5 md:grid-cols-2" #formRef="ngForm">
+    <form class="grid gap-5 md:grid-cols-2" [formRoot]="form">
       <mat-form-field appearance="outline" class="w-full col-span-full">
         <mat-label>Title</mat-label>
         <input
@@ -81,9 +82,13 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
 
       <mat-checkbox class="md:col-span-2" [formField]="form.public"> Public deal </mat-checkbox>
 
+      <!-- @for (task of form.tasks().value(); track $index) {
+        Task subform
+      } -->
+
       <div class="flex justify-between gap-5 md:col-span-2">
-        <button mat-flat-button (click)="onCancel()">Cancel</button>
-        <button mat-flat-button (click)="onSave()">Save</button>
+        <button mat-flat-button type="button" (click)="onCancel()">Cancel</button>
+        <button mat-flat-button type="submit">Save</button>
       </div>
     </form>
   `,
@@ -92,9 +97,9 @@ export class DealEditor {
   readonly stages = DEAL_STAGES;
   readonly stageLabels = DealStageLabel;
 
-    readonly titleErrorMatcher: ErrorStateMatcher = {
-      isErrorState: () => this.form.title().invalid() && this.form.title().touched(),
-    };
+  readonly titleErrorMatcher: ErrorStateMatcher = {
+    isErrorState: () => this.form.title().invalid() && this.form.title().touched(),
+  };
 
   readonly deal = input<Deal>(EMPTY_DEAL);
 
@@ -106,28 +111,31 @@ export class DealEditor {
     };
   });
 
-  form = form(this.draft, (schema) => {
-    required(schema.title, { message: 'Title is required' });
-    minLength(schema.title, 3, { message: 'Title too short' });
+  form = form(
+    this.draft,
+    (schema) => {
+      required(schema.title, { message: 'Title is required' });
+      minLength(schema.title, 3, { message: 'Title too short' });
 
-    applyEach(schema.tasks, (task) => {
-      required(task.title);
-    });
-  });
+      applyEach(schema.tasks, (task) => {
+        required(task.title);
+      });
+    },
+    {
+      submission: {
+        action: async (field, detail) => {
+          this.save.emit({
+            ...this.draft(),
+          });
+
+          return null;
+        },
+      },
+    },
+  );
 
   save = output<Deal>();
   cancel = output();
-
-  onSave() {
-    // const title = this.form.title().value();
-    // const value = this.draft;
-
-    if (this.form().invalid()) return;
-
-    this.save.emit({
-      ...this.draft(),
-    });
-  }
 
   onCancel() {
     this.cancel.emit();
