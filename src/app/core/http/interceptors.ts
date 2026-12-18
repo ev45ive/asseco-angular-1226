@@ -4,7 +4,7 @@
 // ...
 // IntN.next = HttpHandler
 
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Auth } from '@core/api/deals-api';
 
@@ -33,7 +33,7 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
 };
 
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { catchError } from 'rxjs';
+import { catchError, pipe, retry, timer } from 'rxjs';
 
 export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const notifications = inject(MatSnackBar);
@@ -51,3 +51,26 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+export const httpErrorHandler = pipe(
+  retry({
+    count: 3,
+    delay(error, retryCount) {
+      if (!(error instanceof HttpErrorResponse)) throw error;
+      if (!RETRYABLE_HTTP_CODES.includes(error.status)) throw error;
+
+      // y = 500 * x^2 + r*200
+      return timer(500 * retryCount ** 2 + Math.random() * 200); // Exponential Backoff + Jitter
+    },
+  }),
+);
+
+const RETRYABLE_HTTP_CODES = [
+  0, // No response
+  408, // Request Timeout
+  429, // Too Many Requests
+  500, // Internal Server Error
+  502, // Bad Gateway
+  503, // Service Unavailable
+  504, // Gateway Timeout
+];
