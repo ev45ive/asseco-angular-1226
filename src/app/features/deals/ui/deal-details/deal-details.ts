@@ -1,9 +1,11 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { SharedUI } from '@shared/ui';
 import { Deal, DealStage } from '../../model/deal';
 import { DealStageLabel } from '@feature/deals/model/deal-stage-config';
 import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { DealsAPI } from '@core/api/deals-api';
 
 @Component({
   imports: [CurrencyPipe, SharedUI, DealStageBadge],
@@ -22,7 +24,11 @@ import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
         <info-grid>
           <info-grid-item label="Value" [value]="deal.value | currency: 'USD'" />
           <info-grid-item label="Contact">
-            <!-- <a href="#" class="underline">{{ deal.contactName }}</a> -->
+            @if (contactResource.isLoading()) {
+              Loading contact ..
+            } @else {
+              <a href="#" class="underline">{{ contactName() }}</a>
+            }
           </info-grid-item>
           <info-grid-item>
             <span info-grid-item-label> Public </span>
@@ -51,6 +57,21 @@ export class DealDetails {
   readonly deal = input<Deal>();
 
   edit = output<Deal['id']>();
+
+  api = inject(DealsAPI);
+
+  contactResource = rxResource({
+    params: () => this.deal()?.contactId,
+    stream: ({ params }) => {
+      return this.api.fetchContactById(params);
+    },
+  });
+  contactName = computed(() => {
+    const contact = this.contactResource.value();
+    if (!contact) return ' No info ';
+
+    return `${contact.firstName} ${contact.lastName}`;
+  });
 
   onEdit(): void {
     const id = this.deal()?.id;
