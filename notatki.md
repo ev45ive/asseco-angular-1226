@@ -118,6 +118,16 @@ http://localhost:3000/api-docs/#/Auth/get_auth_me
 mock-access-u1
 
 
+# RxJS
+
+https://rxjs.dev/guide/operators
+
+http://rxmarbles.com/
+
+https://www.learnrxjs.io/
+
+https://rx-viz.vercel.app/
+
 
 
 
