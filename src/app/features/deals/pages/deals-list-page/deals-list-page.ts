@@ -51,7 +51,11 @@ import { MatInputModule } from '@angular/material/input';
             </mat-form-field>
             <!-- ------------- -->
             <div class="relative flex justify-end h-0">
-              <button matFab class="scale-80 absolute bottom-15 right-2" (click)="mode.set('creator')">
+              <button
+                matFab
+                class="scale-80 absolute bottom-15 right-2"
+                (click)="mode.set('creator')"
+              >
                 <mat-icon>add</mat-icon>
               </button>
             </div>
@@ -66,7 +70,7 @@ import { MatInputModule } from '@angular/material/input';
           <app-deal-details [deal]="deal" (edit)="showEditor()" />
 
           <app-deal-tasks-list />
-        } @else if (activeMode == 'editor') {
+        } @else if (activeMode == 'editor' && deal) {
           <app-deal-editor [deal]="deal" (cancel)="showDetails()" (save)="saveDeal($event)" />
         } @else if (activeMode == 'creator') {
           <app-deal-editor (cancel)="showDetails()" (save)="createDeal($event)" />

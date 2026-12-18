@@ -13,38 +13,22 @@ import {
 import { Deal } from '../../model/deal';
 import { MatAnchor } from '@angular/material/button';
 import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
+import { form, minLength, required, FormField, applyEach } from '@angular/forms/signals';
+import { Task } from '@feature/deals/model/task';
 
 @Component({
-  imports: [MatAnchor, FormsModule],
+  imports: [MatAnchor, FormsModule, FormField],
   selector: 'app-deal-editor',
   styles: ``,
   template: `
     <!-- <form></form> -->
     <form class="grid gap-5" #formRef="ngForm">
-      <input
-        type="text"
-        class="border p-2"
-        #titleEl
-        name="title"
-        [ngModel]="draft().title"
-        #titleRef="ngModel"
-        required
-        minlength="3"
-      />
-      @if (titleRef.hasError('required')) {
-        <div class=" text-destructive">Title is required</div>
-      }
-      @if (titleRef.getError('minlength'); as error) {
-        <div class=" text-destructive">Minimum length is {{ error.requiredLength }}</div>
-      }
-      <div class=" text-muted">{{ titleRef.value?.length }} / 100</div>
+      <input type="text" class="border p-2" [formField]="form.title" />
 
-      <div ngModelGroup="banana">
-        <div ngModelGroup="banana">
-          <input type="hidden" ngModel name="tajne" value="tajen" />
-        </div>
-        <input type="hidden" ngModel name="tajne" value="tajen" />
-      </div>
+      @if (form.title().errors().length) {
+        <div class=" text-destructive">{{ form.title().errors()[0].message }}</div>
+      }
+      <div class=" text-muted">{{ form.title().value()?.length }} / 100</div>
 
       <div class="flex justify-between gap-5">
         <button mat-flat-button (click)="onCancel()">Cancel</button>
@@ -54,51 +38,36 @@ import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
   `,
 })
 export class DealEditor {
-  readonly deal = input<Deal | null>();
+  readonly deal = input<Deal>(EMPTY_DEAL);
 
-  draft = linkedSignal<Deal>(() => {
-    return { ...(this.deal() ?? EMPTY_DEAL) };
+  draft = linkedSignal<Deal & { tasks: Task[] }>(() => {
+    return {
+      // ...EMPTY_DEAL,
+      ...this.deal(),
+      tasks: [...(this.deal()?.tasks ?? [])],
+    };
   });
 
-  ngOnInit(): void {
-    debugger;
-    setTimeout(() => {
-      this.formRef()?.setValue(this.draft());
+  form = form(this.draft, (schema) => {
+    required(schema.title, { message: 'Title is required' });
+    minLength(schema.title, 3, { message: 'Title too short' });
+
+    applyEach(schema.tasks, (task) => {
+      required(task.title);
     });
-  }
-
-  // title = linkedSignal(() => this.draft().title);
-
-  titleRef = viewChild<NgModel>('titleRef');
-  // formFields = viewChildren(NgModel)
-
-  // formRef = viewChild<NgForm>('formRef')
-  // formRef = viewChildren(ControlContainer)
-  // formRef = viewChild(ControlContainer)
-  formRef = viewChild(NgForm);
+  });
 
   save = output<Deal>();
   cancel = output();
 
   onSave() {
-    const form = this.formRef();
-    if (!form || form?.invalid) return;
+    // const title = this.form.title().value();
+    // const value = this.draft;
 
-    form.control?.disable();
-
-    form.controls['banana'].value;
-
-    // form.controls['sekcjaA']?.valueChanges
-    // form.controls['sekcjaB']?.valueChanges
-    // form.controls['sekcjaC']?.valueChanges
-
-    form.value;
-
-    debugger;
+    if (this.form().invalid()) return;
 
     this.save.emit({
       ...this.draft(),
-      title: this.titleRef()?.value(),
     });
   }
 
