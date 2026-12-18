@@ -54,11 +54,7 @@ import { provideFormConfig } from '@core/providers/forms';
     <form class="grid gap-5 md:grid-cols-2" [formRoot]="form">
       <mat-form-field class="w-full col-span-full">
         <mat-label>Title</mat-label>
-        <input
-          matInput
-          type="text"
-          [formField]="form.title"
-        />
+        <input matInput type="text" [formField]="form.title" />
         <mat-hint align="end">{{ form.title().value()?.length }} / 100</mat-hint>
         <mat-error>
           {{ form.title().errors()[0]?.message }}
@@ -106,9 +102,9 @@ export class DealEditor {
   readonly stages = DEAL_STAGES;
   readonly stageLabels = DealStageLabel;
 
-  readonly titleErrorMatcher: ErrorStateMatcher = {
-    isErrorState: () => this.form.title().invalid() && this.form.title().touched(),
-  };
+  hasUnsavedChanges() {
+    return !!this.form().touched();
+  }
 
   readonly deal = input<Deal>(EMPTY_DEAL);
 

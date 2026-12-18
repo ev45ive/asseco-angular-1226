@@ -1,4 +1,4 @@
-import { Component, computed, effect, signal } from '@angular/core';
+import { Component, computed, effect, signal, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DealList } from '../../ui/deal-list/deal-list';
 import { DealDetails } from '../../ui/deal-details/deal-details';
@@ -39,7 +39,11 @@ import { provideFormConfig } from '@core/providers/forms';
 
     <div class="grid md:grid-cols-[300px_1fr] gap-md">
       <div class="grid gap-md">
-        <app-deal-list [deals]="filteredDeals()" [(selectedId)]="selectedDealId">
+        <app-deal-list
+          [deals]="filteredDeals()"
+          [selectedId]="selectedDealId()"
+          (selectedIdChange)="selectDealById($event)"
+        >
           <ng-container deal-list-filter>
             <!-- ------------- -->
             <mat-form-field class="w-full">
@@ -74,9 +78,14 @@ import { provideFormConfig } from '@core/providers/forms';
 
           <app-deal-tasks-list />
         } @else if (activeMode == 'editor' && deal) {
-          <app-deal-editor [deal]="deal" (cancel)="showDetails()" (save)="saveDeal($event)" />
+          <app-deal-editor
+            #editorRef
+            [deal]="deal"
+            (cancel)="showDetails()"
+            (save)="saveDeal($event)"
+          />
         } @else if (activeMode == 'creator') {
-          <app-deal-editor (cancel)="showDetails()" (save)="createDeal($event)" />
+          <app-deal-editor #editorRef (cancel)="showDetails()" (save)="createDeal($event)" />
         }
       </div>
     </div>
@@ -94,6 +103,14 @@ export class DealsListPage {
 
   selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
+
+  editorRef = viewChild(DealEditor);
+  
+  selectDealById(id?: Deal['id'] | null) {
+    // Guard
+    if (this.editorRef()?.hasUnsavedChanges()) return;
+    if (id) this.selectedDealId.set(id);
+  }
 
   loading = signal(false);
   error = signal<Error | undefined>(undefined);
@@ -123,6 +140,7 @@ export class DealsListPage {
 
   dealEffect = effect(async (onCleanup) => {
     const id = this.selectedDealId();
+
     const huston = new AbortController();
 
     onCleanup(() => huston.abort('CANCELLED'));

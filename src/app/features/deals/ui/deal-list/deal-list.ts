@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { Deal } from '@feature/deals/model/deal';
 import { DealListItem } from '../deal-list-item/deal-list-item';
 
@@ -7,12 +7,18 @@ import { DealListItem } from '../deal-list-item/deal-list-item';
   imports: [DealListItem],
   template: `
     <section class="grid gap-3" aria-labelledby="deals-heading">
-     <div class="grid gap-2 rounded-sm border border-outline-variant bg-surface-container-lowest p-3">
+      <div
+        class="grid gap-2 rounded-sm border border-outline-variant bg-surface-container-lowest p-3"
+      >
         <ng-content select="[deal-list-filter]" />
         <ul class="grid gap-1" aria-label="Deals">
           @for (deal of deals(); track deal.id) {
             <li>
-              <app-deal-list-item [deal]="deal" [selected]="selectedId() === deal.id" (select)="selectedId.set($event)" />
+              <app-deal-list-item
+                [deal]="deal"
+                [selected]="selectedId() === deal.id"
+                (select)="selectedIdChange.emit($event)"
+              />
             </li>
           } @empty {
             <li class="p-3 text-body-sm text-on-surface-variant">No deals found.</li>
@@ -24,5 +30,6 @@ import { DealListItem } from '../deal-list-item/deal-list-item';
 })
 export class DealList {
   deals = input<Deal[]>([]);
-  selectedId = model<Deal['id'] | null>();
+  selectedId = input<Deal['id'] | null>();
+  selectedIdChange = output<Deal['id'] | null>();
 }
