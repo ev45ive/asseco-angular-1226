@@ -64,8 +64,8 @@ import { DealsStore } from '@feature/deals/data/deals.store';
         </app-deal-list>
       </div>
 
-      <div class="grid gap-5 content-stretch items-start">
-        <router-outlet />
+      <div class="grid gap-5 content-stretch items-stretch">
+        <router-outlet class="hidden" />
       </div>
     </div>
   `,
