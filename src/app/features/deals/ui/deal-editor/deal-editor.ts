@@ -18,7 +18,10 @@ import { FormsModule } from '@angular/forms';
   styles: ``,
   template: `
     <div class="grid gap-5">
-      <input type="text" class="border p-2" [(ngModel)]="title" />
+      <input type="text" class="border p-2" #titleEl  [ngModel]="draft().title" #titleRef="ngModel" />
+      <div class="text-end text-muted">{{titleRef.value?.length}} / 100</div>
+
+      <!-- <div class="text-end text-muted" (click)="0">{{titleEl.value?.length}} / 100</div> -->
 
       <!-- <input [ngModel]="draft().title" (ngModelChange)="draft.update(d=>({...d, title: $event}))" /> -->
 
