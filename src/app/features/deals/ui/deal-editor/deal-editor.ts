@@ -40,6 +40,9 @@ import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
 
 
       <div ngModelGroup="banana">
+        <div ngModelGroup="banana">
+          <input type="hidden" ngModel name="tajne" value="tajen">
+        </div>
         <input type="hidden" ngModel name="tajne" value="tajen">
       </div>
 
@@ -64,7 +67,8 @@ export class DealEditor {
 
   // formRef = viewChild<NgForm>('formRef')
   // formRef = viewChildren(ControlContainer)
-  formRef = viewChild(ControlContainer)
+  // formRef = viewChild(ControlContainer)
+  formRef = viewChild(NgForm)
 
   save = output<Deal>();
   cancel = output();
@@ -74,10 +78,17 @@ export class DealEditor {
     if(!form || form?.invalid) return;
     
     form.control?.disable()
+
+    form.controls['banana'].value
     
+    // form.controls['sekcjaA']?.valueChanges
+    // form.controls['sekcjaB']?.valueChanges
+    // form.controls['sekcjaC']?.valueChanges
+
     form.value
 
     debugger
+  
     this.save.emit({
       ...this.draft(),
       title: this.titleRef()?.value(),
