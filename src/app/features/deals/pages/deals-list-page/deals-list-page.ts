@@ -100,7 +100,7 @@ export class DealsListPage {
     const query = this.filter().trim().toLowerCase();
     return this.deals().filter((deal) => deal.title.toLowerCase().includes(query));
   });
-
+  
   selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
 
