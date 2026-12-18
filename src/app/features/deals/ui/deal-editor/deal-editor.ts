@@ -41,7 +41,7 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
   template: `
     <!-- <form></form> -->
     <form class="grid gap-5 md:grid-cols-2" #formRef="ngForm">
-      <mat-form-field appearance="outline" class="w-full">
+      <mat-form-field appearance="outline" class="w-full col-span-full">
         <mat-label>Title</mat-label>
         <input
           matInput
@@ -51,9 +51,7 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
         />
         <mat-hint align="end">{{ form.title().value()?.length }} / 100</mat-hint>
         <mat-error>
-          @if (form.title().errors().length) {
-            {{ form.title().errors()[0].message }}
-          }
+          {{ form.title().errors()[0]?.message }}
         </mat-error>
       </mat-form-field>
 
@@ -81,12 +79,7 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
         <textarea matInput rows="4" [formField]="form.description"></textarea>
       </mat-form-field>
 
-      <mat-checkbox
-        class="md:col-span-2"
-        [checked]="form.public().value()"
-        (change)="form.public().value.set($event.checked)"
-        >Public deal</mat-checkbox
-      >
+      <mat-checkbox class="md:col-span-2" [formField]="form.public"> Public deal </mat-checkbox>
 
       <div class="flex justify-between gap-5 md:col-span-2">
         <button mat-flat-button (click)="onCancel()">Cancel</button>
