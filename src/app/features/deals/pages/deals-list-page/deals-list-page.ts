@@ -1,4 +1,4 @@
-import { Component, computed, effect, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DealList } from '../../ui/deal-list/deal-list';
 import { DealDetails } from '../../ui/deal-details/deal-details';
@@ -12,6 +12,7 @@ import { SharedMaterial } from '@shared/index';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { provideFormConfig } from '@core/providers/forms';
+import { DealsAPI } from '@core/api/deals-api';
 
 @Component({
   imports: [
@@ -100,7 +101,7 @@ export class DealsListPage {
     const query = this.filter().trim().toLowerCase();
     return this.deals().filter((deal) => deal.title.toLowerCase().includes(query));
   });
-  
+
   selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
 
@@ -115,27 +116,10 @@ export class DealsListPage {
   loading = signal(false);
   error = signal<Error | undefined>(undefined);
 
+  dealsAPI = inject(DealsAPI);
+
   loadingDeals = effect(async (onCleanup) => {
-    const huston = new AbortController();
-    onCleanup(() => huston.abort('CANCELLED'));
-
-    try {
-      this.loading.set(true);
-      const res = await fetch('http://localhost:3000/api/deals', {
-        headers: { Authorization: `Bearer ${'mock-access-u1'}` },
-        signal: huston.signal,
-      });
-
-      if (!res.ok) throw new Error(`Error [${res.status}] ${res.statusText}`);
-
-      const data = await res.json();
-
-      this.deals.set(data.items);
-    } catch (e: unknown) {
-      if (e instanceof Error) this.error.set(e);
-    } finally {
-      this.loading.set(false);
-    }
+    this.dealsAPI.fetchDeals();
   });
 
   dealEffect = effect(async (onCleanup) => {
