@@ -65,10 +65,10 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
         </mat-select>
       </mat-form-field>
       
-      <!-- <mat-form-field appearance="outline" class="w-full">
+      <mat-form-field appearance="outline" class="w-full">
         <mat-label>Contact</mat-label>
         <input matInput type="text" [formField]="form.contactName" />
-      </mat-form-field> -->
+      </mat-form-field>
      
       
       <mat-form-field appearance="outline" class="w-full md:col-span-2">
