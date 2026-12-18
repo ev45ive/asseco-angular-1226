@@ -29,7 +29,9 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
     req.clone({
       //   setHeaders: auth.getAuthHeaders(),
     }),
-  );
+  ).pipe(
+    // error = 401 -> refresh token -> switchMap -> retry
+  )
 };
 
 import { MatSnackBar } from '@angular/material/snack-bar';
