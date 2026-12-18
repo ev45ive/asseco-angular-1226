@@ -26,6 +26,8 @@ app.use((req, res, next) => {
   console.log(`${req.method} ${req.path}`);
   // res.on('close', () => console.log('Client Disconnected!'));
 
+  // res.status(500).send('')
+
   next();
 });
 

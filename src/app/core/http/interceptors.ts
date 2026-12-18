@@ -27,18 +27,20 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(
     req.clone({
-      setHeaders: auth.getAuthHeaders(),
+      //   setHeaders: auth.getAuthHeaders(),
     }),
   );
 };
 
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { catchError, pipe, retry, timer } from 'rxjs';
+import { catchError, pipe, retry, timeout, timer } from 'rxjs';
+import { Router } from '@angular/router';
 
 export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const notifications = inject(MatSnackBar);
 
   return next(req).pipe(
+    httpErrorHandler(),
     catchError((error) => {
       notifications.open(error.message, 'Dismiss', {
         horizontalPosition: 'right',
@@ -52,18 +54,35 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
   );
 };
 
-export const httpErrorHandler = pipe(
-  retry({
-    count: 3,
-    delay(error, retryCount) {
-      if (!(error instanceof HttpErrorResponse)) throw error;
-      if (!RETRYABLE_HTTP_CODES.includes(error.status)) throw error;
+export const httpErrorHandler = <T>() => {
+  // `inject()` function must be called from an injection context such as a constructor, a factory function, a field initializer, or a function used with `runInInjectionContext`. Find more at https://v22.angular.dev/errors/NG0203
+  const router = inject(Router);
 
-      // y = 500 * x^2 + r*200
-      return timer(500 * retryCount ** 2 + Math.random() * 200); // Exponential Backoff + Jitter
-    },
-  }),
-);
+  return pipe(
+    retry<T>({
+      count: 3,
+      delay(error, retryCount) {
+        if (!(error instanceof HttpErrorResponse)) throw error;
+        if (!RETRYABLE_HTTP_CODES.includes(error.status)) throw error;
+
+        // y = 500 * x^2 + r*200
+        return timer(500 * retryCount ** 2 + Math.random() * 200); // Exponential Backoff + Jitter
+      },
+    }),
+    timeout(5_000),
+    catchError((error) => {
+      if (!(error instanceof HttpErrorResponse)) throw new Error('Unexpected Error');
+
+      if (error.status == 401) {
+        router.navigateByUrl('/login');
+      }
+
+      const message = error.error.error?.message ?? 'Unexpected Server Error';
+
+      throw new Error(message);
+    }),
+  );
+};
 
 const RETRYABLE_HTTP_CODES = [
   0, // No response
