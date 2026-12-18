@@ -7,10 +7,12 @@ import {
   output,
   signal,
   SimpleChanges,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { Deal } from '../../model/deal';
 import { MatAnchor } from '@angular/material/button';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 
 @Component({
   imports: [MatAnchor, FormsModule],
@@ -50,15 +52,20 @@ export class DealEditor {
     return { ...(this.deal() ?? EMPTY_DEAL) };
   });
 
-  title = linkedSignal(() => this.draft().title);
+  // title = linkedSignal(() => this.draft().title);
+  
+  titleRef = viewChild<NgModel>('titleRef')
+  formFields = viewChildren(NgModel)
 
   save = output<Deal>();
   cancel = output();
 
   onSave() {
+    const fields = this.formFields()
+    debugger
     this.save.emit({
       ...this.draft(),
-      title: this.title(),
+      title: this.titleRef()?.value(),
     });
   }
 
