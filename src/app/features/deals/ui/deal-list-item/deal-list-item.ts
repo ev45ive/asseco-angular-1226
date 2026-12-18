@@ -17,10 +17,10 @@ import { DealStageBadge } from '../deal-stage-badge/deal-stage-badge';
       (click)="select.emit(deal().id)">
 
       <span class="grid min-w-0 gap-1">
-        <span class="text-title-sm break-words">{{ deal().title }}</span>
+        <span class="text-title-sm wrap-break-word">{{ deal().title }}</span>
         <span class="text-body-sm">{{ deal().value | currency:'USD' }}</span>
       </span>
-      
+
       <deal-stage-badge class="shrink-0" [stage]="deal().stage" />
     </button>
   `,

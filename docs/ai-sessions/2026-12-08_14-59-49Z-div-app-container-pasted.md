@@ -866,3 +866,111 @@ _**Agent (gpt-6.1-terra 2026-12-08 15:04:12Z)**_
 Extracted [DealListItem](C:/Projects/asseco-angular-1226/src/app/features/deals/ui/deal-list-item/deal-list-item.ts) and updated [DealList](C:/Projects/asseco-angular-1226/src/app/features/deals/ui/deal-list/deal-list.ts) to use it. The item reuses [DealStageBadge](C:/Projects/asseco-angular-1226/src/app/features/deals/ui/deal-stage-badge/deal-stage-badge.ts) and reflects its `selected` input as a host attribute for Tailwind group styling.
 
 The running page renders the extracted components, and the editor reports no errors. Visual and AXE checks were not performed.
+
+---
+
+_**User (2026-12-08 15:05:51Z)**_
+
+[Asseco](vscode-browser:/5eb97173-1544-4d58-b6be-db51c7a351e7)  highlight is not working
+
+Browser page: Asseco (http://localhost:4200/deals). The pageId is "5eb97173-1544-4d58-b6be-db51c7a351e7".
+
+The following browser pages are currently shared with you and can be interacted with using the browser tools:
+- [5eb97173-1544-4d58-b6be-db51c7a351e7] Asseco (http://localhost:4200/deals) (active)
+
+2 pages are open but not shared.
+Use the 'open_browser_page' tool to open a new page or to help the user share an existing page.
+
+---
+
+_**Agent (gpt-6.1-terra 2026-12-08 15:05:54Z)**_
+
+I’ll check the selected item’s rendered styles in the running page and fix the highlighting at its source.
+
+_**Agent (gpt-6.1-terra 2026-12-08 15:05:55Z)**_
+
+<tool-use data-tool-type="unknown" data-tool-name="exec"><details>
+<summary>Tool use: **exec**</summary>
+Input:
+```
+text(await tools.runPlaywrightCode({pageId:"5eb97173-1544-4d58-b6be-db51c7a351e7",code:"return await page.locator('app-deal-list-item').first().evaluate(el => ({host: el.outerHTML, buttonBackground: getComputedStyle(el.querySelector('button')).backgroundColor, hostBackground: getComputedStyle(el).backgroundColor}));"}))
+
+```
+
+```
+Script completed
+Wall time 0.1 seconds
+Output:
+
+Result: {"host":"<app-deal-list-item class=\"group block\"><button type=\"button\" class=\"flex w-full items-center justify-between gap-3 rounded-sm p-3 text-left hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-primary group-data-[selected=true]:bg-secondary-container group-data-[selected=true]:text-on-secondary-container\" aria-pressed=\"false\"><span class=\"grid min-w-0 gap-1\"><span class=\"text-title-sm break-words\">Enterprise License — Tech Solutions</span><span class=\"text-body-sm\">$48,000.00</span></span><deal-stage-badge class=\"shrink-0\" _nghost-ng-c704268489=\"\" data-deal-stage=\"negotiation\"><ui-badge _ngcontent-ng-c704268489=\"\" _nghost-ng-c366089252=\"\"><span _ngcontent-ng-c366089252=\"\" class=\"rounded-sm px-2 py-1 text-label-sm\">Negotiation</span></ui-badge></deal-stage-badge></button></app-deal-list-item>","buttonBackground":"rgba(0, 0, 0, 0)","hostBackground":"rgba(0, 0, 0, 0)"}
+Page Title: Asseco
+URL: http://localhost:4200/deals
+Snapshot: 
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - heading "ASSECO" [level=1] [ref=e5]
+    - generic [ref=e6]:
+      - link "Contacts" [ref=e7] [cursor=pointer]:
+        - /url: /contacts
+      - link "Deals" [ref=e8] [cursor=pointer]:
+        - /url: /deals
+    - button "Login" [ref=e9]:
+      - generic [ref=e10]: Login
+  - generic [ref=e14]:
+    - generic [ref=e15]:
+      - region "Deals" [ref=e17]:
+        - heading "Deals" [level=2] [ref=e18]
+        - generic [ref=e19]:
+          - generic [ref=e22]:
+            - generic [ref=e23]: Filter deals
+            - searchbox "Filter deals" [ref=e25]
+          - list "Deals" [ref=e27]:
+            - listitem [ref=e28]:
+              - button "Enterprise License — Tech Solutions $48,000.00 Negotiation" [ref=e30]:
+                - generic [ref=e31]:
+                  - generic [ref=e32]: Enterprise License — Tech Solutions
+                  - generic [ref=e33]: $48,000.00
+                - generic [ref=e35]: Negotiation
+            - listitem [ref=e36]:
+              - button "Pilot Program — DataFlow $12,000.00 New" [active] [pressed] [ref=e38]:
+                - generic [ref=e39]:
+                  - generic [ref=e40]: Pilot Program — DataFlow
+                  - generic [ref=e41]: $12,000.00
+                - generic [ref=e43]: New
+            - listitem [ref=e44]:
+              - button "Design Workshop — Creative Agency $5,000.00 Proposal" [ref=e46]:
+                - generic [ref=e47]:
+                  - generic [ref=e48]: Design Workshop — Creative Agency
+                  - generic [ref=e49]: $5,000.00
+                - generic [ref=e51]: Proposal
+            - listitem [ref=e52]:
+              - button "Renewal — BuildRight $24,000.00 Closed (Lost)" [ref=e54]:
+                - generic [ref=e55]:
+                  - generic [ref=e56]: Renewal — BuildRight
+                  - generic [ref=e57]: $24,000.00
+                - generic [ref=e59]: Closed (Lost)
+      - button [ref=e61] [cursor=pointer]:
+        - img [ref=e62]: add
+    - generic [ref=e65]:
+      - generic [ref=e67]:
+        - generic [ref=e68]:
+          - generic [ref=e69]:
+            - heading "Pilot Program — DataFlow" [level=3] [ref=e70]
+            - paragraph [ref=e71]: 3-month pilot for data integration module.
+          - generic [ref=e73]: New
+        - generic [ref=e74]:
+          - generic [ref=e75]:
+            - term [ref=e76]: Value
+            - definition [ref=e77]: $12,000.00
+          - generic [ref=e78]:
+            - term [ref=e79]: Contact
+            - link:
+              - /url: "#"
+          - generic [ref=e80]:
+            - term [ref=e81]: Public
+            - generic [ref=e82]: "No"
+        - button "Edit" [ref=e84]:
+          - generic [ref=e85]: Edit
+      - paragraph [ref=e89]: deal-tasks-list works!
+```
+</details></tool-use>

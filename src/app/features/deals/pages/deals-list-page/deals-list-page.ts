@@ -9,12 +9,24 @@ import { MatIcon } from '@angular/material/icon';
 import { mockDeals } from '../../data/mock-deals';
 import { Deal } from '../../model/deal';
 import { SharedMaterial } from '@shared/index';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
-  imports: [DealList, DealDetails, DealEditor, DealTasksList, SharedMaterial],
+  imports: [
+    DealList,
+    DealDetails,
+    DealEditor,
+    DealTasksList,
+    SharedMaterial,
+    MatFormFieldModule,
+    MatInputModule,
+  ],
   selector: 'app-deals-list-page',
   styles: ``,
   template: `
+    <h2 id="deals-heading" class="text-title-lg mb-5">Deals</h2>
+
     @if (loading()) {
       Loading ...
     }
@@ -24,13 +36,27 @@ import { SharedMaterial } from '@shared/index';
 
     <div class="grid md:grid-cols-[300px_1fr] gap-md">
       <div class="grid gap-md">
-        <app-deal-list [deals]="deals()" [(selectedId)]="selectedDealId" />
-
-        <div class="relative flex justify-end">
-          <button mat-fab class="absolute -top-10 right-5" (click)="mode.set('creator')">
-            <mat-icon>add</mat-icon>
-          </button>
-        </div>
+        <app-deal-list [deals]="filteredDeals()" [(selectedId)]="selectedDealId">
+          <ng-container deal-list-filter>
+            <!-- ------------- -->
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Filter deals</mat-label>
+              <input
+                #filterInput
+                matInput
+                type="search"
+                [value]="filter()"
+                (input)="filter.set(filterInput.value)"
+              />
+            </mat-form-field>
+            <!-- ------------- -->
+            <div class="relative flex justify-end h-0">
+              <button matFab class="scale-80 absolute bottom-15 right-2" (click)="mode.set('creator')">
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+          </ng-container>
+        </app-deal-list>
       </div>
 
       <div class="grid gap-5">
@@ -53,6 +79,11 @@ export class DealsListPage {
   mode = signal<'details' | 'editor' | 'creator'>('details');
 
   deals = signal<Deal[]>([]);
+  filter = signal('');
+  filteredDeals = computed(() => {
+    const query = this.filter().trim().toLowerCase();
+    return this.deals().filter((deal) => deal.title.toLowerCase().includes(query));
+  });
 
   selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
