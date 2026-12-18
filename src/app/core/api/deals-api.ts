@@ -35,20 +35,17 @@ export class DealsAPI {
     type APIDealPath = paths['/deals/{dealId}']['get'];
     type APIDealResponse = APIDealPath['responses']['200']['content']['application/json'];
 
-    return (
-      this.http
-        .get<Required<APIDealResponse>>(`/deals/${id}`, {})
-        //   .pipe(map(this.transformDeal));
-        .pipe(
-          switchMap((deal) => {
-            return this.fetchContactById(deal.contactId).pipe(
-              map((contact) => {
-                return { ...deal, contactName: `${contact.firstName} ${contact.lastName}` };
-              }),
-            );
-          }),
-        )
-    );
+    return this.http.get<Required<APIDealResponse>>(`/deals/${id}`, {});
+    //   .pipe(map(this.transformDeal));
+    // .pipe(
+    //   switchMap((deal) => {
+    //     return this.fetchContactById(deal.contactId).pipe(
+    //       map((contact) => {
+    //         return { ...deal, contactName: `${contact.firstName} ${contact.lastName}` };
+    //       }),
+    //     );
+    //   }),
+    // )
   }
   fetchContactById(id: string) {
     return this.http.get<Contact>('/contacts/' + id, {});

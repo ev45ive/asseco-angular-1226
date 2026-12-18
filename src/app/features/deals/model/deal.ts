@@ -6,7 +6,7 @@ export type DealStage = 'new' | 'negotiation' | 'proposal' | 'closed-won' | 'clo
 // const res: Result = {} as Result;
 
 // class Deal{}
-// new Deal() 
+// new Deal()
 // instanceof Deal
 
 export interface Deal {
@@ -15,7 +15,14 @@ export interface Deal {
   description: string;
   stage: DealStage;
   value: number;
-  contactName: string;
   public: boolean;
+}
+
+export interface Deal {
   tasks?: Task[];
+}
+
+export interface Deal {
+  // contactName: string;
+  contactId: string;
 }

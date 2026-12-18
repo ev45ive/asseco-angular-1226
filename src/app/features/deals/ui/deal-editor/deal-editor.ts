@@ -1,5 +1,7 @@
 import {
   Component,
+  computed,
+  inject,
   InjectionToken,
   input,
   linkedSignal,
@@ -31,6 +33,8 @@ import { ErrorStateMatcher, MatOption } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
 import { provideFormConfig } from '@core/providers/forms';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { DealsAPI } from '@core/api/deals-api';
 
 export interface HasUnsavedChanges {
   hasUnsavedChanges(): boolean;
@@ -81,10 +85,22 @@ export const HasUnsavedChanges = new InjectionToken<HasUnsavedChanges>('HasUnsav
         </mat-select>
       </mat-form-field>
 
-      <!-- <mat-form-field class="w-full">
+      <!-- @let concame =''' -->
+
+      <mat-form-field class="w-full">
         <mat-label>Contact</mat-label>
-        <input matInput type="text" [formField]="form.contactName" />
-      </mat-form-field> -->
+        <input
+          matInput
+          type="text"
+          [ngModelOptions]="{ standalone: true }"
+          [ngModel]="contactName()"
+        />
+        <mat-hint>
+          @if (contactResource.isLoading()) {
+            Loading...
+          }
+        </mat-hint>
+      </mat-form-field>
 
       <mat-form-field appearance="outline" class="w-full md:col-span-2">
         <mat-label>Description</mat-label>
@@ -114,6 +130,21 @@ export class DealEditor /* implements HasUnsavedChanges */ {
   }
 
   readonly deal = input<Deal>(EMPTY_DEAL);
+
+  api = inject(DealsAPI);
+
+  contactResource = rxResource({
+    params: () => this.deal().contactId,
+    stream: ({ params }) => {
+      return this.api.fetchContactById(params);
+    },
+  });
+  contactName = computed(() => {
+    const contact = this.contactResource.value();
+    if (!contact) return ' No info ';
+
+    return `${contact.firstName} ${contact.lastName}`;
+  });
 
   draft = linkedSignal<Deal & { tasks: Task[] }>(() => {
     return {
@@ -156,8 +187,8 @@ export class DealEditor /* implements HasUnsavedChanges */ {
 
 const EMPTY_DEAL: Deal = {
   id: '',
-  contactName: '',
   description: '',
+  contactId: '',
   public: false,
   stage: 'new',
   title: '',

@@ -8,7 +8,7 @@ import { MatAnchor, MatFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { mockDeals } from '../../data/mock-deals';
 import { Deal } from '../../model/deal';
-import { SharedMaterial } from '@shared/index';
+import { SharedMaterial, UiCard } from '@shared/index';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { provideFormConfig } from '@core/providers/forms';
@@ -16,6 +16,7 @@ import { DealsAPI } from '@core/api/deals-api';
 import { tap } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 
 @Component({
   imports: [
@@ -27,6 +28,8 @@ import { FormsModule } from '@angular/forms';
     SharedMaterial,
     MatFormFieldModule,
     MatInputModule,
+    UiCard,
+    HlmSkeleton,
   ],
   selector: 'app-deals-list-page',
   styles: ``,
@@ -70,27 +73,28 @@ import { FormsModule } from '@angular/forms';
         </app-deal-list>
       </div>
 
-      <div class="grid gap-5">
+      <div class="grid gap-5 content-stretch items-start">
         @let activeMode = mode();
         @let deal = dealResource.value();
 
         @if (dealResource.isLoading()) {
-          Loading deal ...
-        }
-
-        @if (activeMode == 'details') {
-          <app-deal-details [deal]="deal" (edit)="showEditor()" />
-
-          <app-deal-tasks-list />
-        } @else if (activeMode == 'editor' && deal) {
-          <app-deal-editor
-            #editorRef
-            [deal]="deal"
-            (cancel)="showDetails()"
-            (save)="saveDeal($event)"
-          />
-        } @else if (activeMode == 'creator') {
-          <app-deal-editor #editorRef (cancel)="showDetails()" (save)="createDeal($event)" />
+          <ui-card>
+            <hlm-skeleton class="bg-surface p-2"></hlm-skeleton>
+            <hlm-skeleton class="bg-surface p-2 h-30 "></hlm-skeleton>
+          </ui-card>
+        } @else {
+          @if (activeMode == 'details') {
+            <app-deal-details [deal]="deal" (edit)="showEditor()" />
+          } @else if (activeMode == 'editor' && deal) {
+            <app-deal-editor
+              #editorRef
+              [deal]="deal"
+              (cancel)="showDetails()"
+              (save)="saveDeal($event)"
+            />
+          } @else if (activeMode == 'creator') {
+            <app-deal-editor #editorRef (cancel)="showDetails()" (save)="createDeal($event)" />
+          }
         }
       </div>
     </div>

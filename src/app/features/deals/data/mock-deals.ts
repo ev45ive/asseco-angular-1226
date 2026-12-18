@@ -7,7 +7,8 @@ export const mockDeals: Deal[] = [
     description: 'Annual enterprise license for 50 seats. Awaiting legal review.',
     stage: 'negotiation',
     value: 48000,
-    contactName: 'Anna Kowalska',
+    // contactName: 'Anna Kowalska',
+    contactId:'c2',
     public: true,
   },
   {
@@ -16,7 +17,8 @@ export const mockDeals: Deal[] = [
     description: '3-month pilot for data integration module.',
     stage: 'closed-lost',
     value: 12000,
-    contactName: 'Marek Nowak',
+    contactId:'c1',
+    // contactName: 'Marek Nowak',
     public: false,
   },
 ];
