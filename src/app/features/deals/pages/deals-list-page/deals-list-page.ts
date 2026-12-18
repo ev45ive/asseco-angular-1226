@@ -2,7 +2,7 @@ import { Component, computed, effect, signal, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DealList } from '../../ui/deal-list/deal-list';
 import { DealDetails } from '../../ui/deal-details/deal-details';
-import { DealEditor } from '../../ui/deal-editor/deal-editor';
+import { DealEditor, HasUnsavedChanges } from '../../ui/deal-editor/deal-editor';
 import { DealTasksList } from '../../ui/deal-tasks-list/deal-tasks-list';
 import { MatAnchor, MatFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -104,8 +104,8 @@ export class DealsListPage {
   selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
 
-  editorRef = viewChild(DealEditor);
-  
+  editorRef = viewChild(HasUnsavedChanges);
+
   selectDealById(id?: Deal['id'] | null) {
     // Guard
     if (this.editorRef()?.hasUnsavedChanges()) return;

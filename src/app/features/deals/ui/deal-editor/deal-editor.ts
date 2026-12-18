@@ -1,5 +1,6 @@
 import {
   Component,
+  InjectionToken,
   input,
   linkedSignal,
   OnChanges,
@@ -30,6 +31,11 @@ import { ErrorStateMatcher, MatOption } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
 import { provideFormConfig } from '@core/providers/forms';
+
+export interface HasUnsavedChanges {
+  hasUnsavedChanges(): boolean;
+}
+export const HasUnsavedChanges = new InjectionToken<HasUnsavedChanges>('HasUnsavedChanges');
 
 @Component({
   imports: [
@@ -97,8 +103,9 @@ import { provideFormConfig } from '@core/providers/forms';
       </div>
     </form>
   `,
+  providers: [{ provide: HasUnsavedChanges, useExisting: DealEditor }],
 })
-export class DealEditor {
+export class DealEditor /* implements HasUnsavedChanges */ {
   readonly stages = DEAL_STAGES;
   readonly stageLabels = DealStageLabel;
 
