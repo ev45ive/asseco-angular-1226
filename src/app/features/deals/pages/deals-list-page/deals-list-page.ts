@@ -76,7 +76,7 @@ import { DealsStore } from '@feature/deals/data/deals.store';
 
       <div class="grid gap-5 content-stretch items-start">
         @let activeMode = mode();
-        @let deal = dealResource.value();
+        @let deal = selectedDeal();
 
         @if (dealResource.isLoading()) {
           <ui-card>
@@ -87,7 +87,12 @@ import { DealsStore } from '@feature/deals/data/deals.store';
           @if (activeMode == 'details') {
             <app-deal-details [deal]="deal" (edit)="showEditor()" />
           } @else if (activeMode == 'editor' && deal) {
-            <app-deal-editor #editorRef [deal]="deal" (cancel)="showDetails()" />
+            <app-deal-editor
+              #editorRef
+              [deal]="deal"
+              (save)="store.saveDeal($event)"
+              (cancel)="showDetails()"
+            />
           } @else if (activeMode == 'creator') {
             <app-deal-editor #editorRef (cancel)="showDetails()" />
           }
@@ -113,6 +118,7 @@ export class DealsListPage {
   dealsResource = this.store.dealsResource;
 
   dealResource = this.store.getDealResource(this.selectedDealId);
+  selectedDeal = this.store.selectDealById(this.selectedDealId);
 
   showEditor() {
     this.mode.set('editor');
