@@ -14,6 +14,8 @@ import { MatInputModule } from '@angular/material/input';
 import { provideFormConfig } from '@core/providers/forms';
 import { DealsAPI } from '@core/api/deals-api';
 import { tap } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   imports: [
@@ -21,6 +23,7 @@ import { tap } from 'rxjs';
     DealDetails,
     DealEditor,
     DealTasksList,
+    FormsModule,
     SharedMaterial,
     MatFormFieldModule,
     MatInputModule,
@@ -32,17 +35,18 @@ import { tap } from 'rxjs';
   template: `
     <h2 id="deals-heading" class="text-title-lg mb-5">Deals</h2>
 
-    @if (loading()) {
+    @if (dealsResource.isLoading()) {
       Loading ...
     }
-    @if (error(); as error) {
+
+    @if (dealsResource.error(); as error) {
       {{ error.message }}
     }
 
     <div class="grid md:grid-cols-[300px_1fr] gap-md">
       <div class="grid gap-md">
         <app-deal-list
-          [deals]="filteredDeals()"
+          [deals]="dealsResource.value()"
           [selectedId]="selectedDealId()"
           (selectedIdChange)="selectDealById($event)"
         >
@@ -50,13 +54,7 @@ import { tap } from 'rxjs';
             <!-- ------------- -->
             <mat-form-field class="w-full">
               <mat-label>Filter deals</mat-label>
-              <input
-                #filterInput
-                matInput
-                type="search"
-                [value]="filter()"
-                (input)="filter.set(filterInput.value)"
-              />
+              <input #filterInput matInput type="search" [(ngModel)]="filter" />
             </mat-form-field>
             <!-- ------------- -->
             <div class="relative flex justify-end h-0">
@@ -73,7 +71,12 @@ import { tap } from 'rxjs';
       </div>
 
       <div class="grid gap-5">
-        @let activeMode = mode(); @let deal = selectedDeal();
+        @let activeMode = mode();
+        @let deal = dealResource.value();
+
+        @if (dealResource.isLoading()) {
+          Loading deal ...
+        }
 
         @if (activeMode == 'details') {
           <app-deal-details [deal]="deal" (edit)="showEditor()" />
@@ -98,10 +101,6 @@ export class DealsListPage {
 
   deals = signal<Deal[]>([]);
   filter = signal('');
-  filteredDeals = computed(() => {
-    const query = this.filter().trim().toLowerCase();
-    return this.deals().filter((deal) => deal.title.toLowerCase().includes(query));
-  });
 
   selectedDealId = signal<Deal['id'] | undefined>('d1');
   selectedDeal = signal<Deal | undefined>(undefined);
@@ -114,37 +113,26 @@ export class DealsListPage {
     if (id) this.selectedDealId.set(id);
   }
 
-  loading = signal(false);
-  error = signal<Error | undefined>(undefined);
-
   dealsAPI = inject(DealsAPI);
 
-  loadingDeals = effect(async (onCleanup) => {
-    const recipeForDeals = this.dealsAPI.fetchDeals().pipe(
-      tap({
-        subscribe: () => this.loading.set(true),
-        finalize: () => this.loading.set(false),
-      }),
-    );
-
-    const sub = recipeForDeals.subscribe({
-      next: (deals) => this.deals.set(deals),
-      error: (error) => this.error.set(error),
-    });
-
-    onCleanup(() => sub.unsubscribe());
+  dealsResource = rxResource({
+    params: (ctx) => ({ filter: this.filter() }),
+    stream: ({ params }) => {
+      return this.dealsAPI.fetchDeals(params.filter);
+    },
+    defaultValue: [],
   });
 
-  dealEffect = effect(async (onCleanup) => {
-    const id = this.selectedDealId();
-    if (!id) return;
+  dealResource = rxResource({
+    params: (ctx) => {
+      const id = this.selectedDealId();
+      if (!id) return; // Do not send!
 
-    const sub = this.dealsAPI.fetchDeal(id).subscribe({
-      next: (deal) => this.selectedDeal.set(deal),
-      error: (error) => this.error.set(error),
-    });
-
-    onCleanup(() => sub.unsubscribe());
+      return { id };
+    },
+    stream: ({ params }) => {
+      return this.dealsAPI.fetchDeal(params.id);
+    },
   });
 
   tasks = computed(() => this.selectedDeal()?.tasks ?? []);

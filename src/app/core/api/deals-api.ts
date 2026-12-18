@@ -21,7 +21,7 @@ export class DealsAPI {
     return { ...deal, contactName: '??' } as Deal;
   };
 
-  fetchDeals() {
+  fetchDeals(filter = '') {
     type APIDealsPath = paths['/deals']['get'];
     type APIDealResponse = APIDealsPath['responses']['200']['content']['application/json'];
 
