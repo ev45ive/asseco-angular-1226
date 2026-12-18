@@ -15,22 +15,74 @@ import { MatAnchor } from '@angular/material/button';
 import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
 import { form, minLength, required, FormField, applyEach } from '@angular/forms/signals';
 import { Task } from '@feature/deals/model/task';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
+import { MatOption } from '@angular/material/core';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
 
 @Component({
-  imports: [MatAnchor, FormsModule, FormField],
+  imports: [
+    MatAnchor,
+    FormsModule,
+    FormField,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatSelect,
+    MatOption,
+    MatCheckbox,
+  ],
   selector: 'app-deal-editor',
   styles: ``,
   template: `
     <!-- <form></form> -->
-    <form class="grid gap-5" #formRef="ngForm">
-      <input type="text" class="border p-2" [formField]="form.title" />
+    <form class="grid gap-5 md:grid-cols-2" #formRef="ngForm">
+      <div class="grid gap-1">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Title</mat-label>
+          <input matInput type="text" [formField]="form.title" />
+        </mat-form-field>
 
-      @if (form.title().errors().length) {
-        <div class=" text-destructive">{{ form.title().errors()[0].message }}</div>
-      }
-      <div class=" text-muted">{{ form.title().value()?.length }} / 100</div>
+        @if (form.title().errors().length) {
+          <div class=" text-destructive">{{ form.title().errors()[0].message }}</div>
+        }
+        <div class=" text-muted">{{ form.title().value()?.length }} / 100</div>
+      </div>
 
-      <div class="flex justify-between gap-5">
+    <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Value ($)</mat-label>
+        <input matInput type="number" [formField]="form.value" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Stage</mat-label>
+        <mat-select [value]="form.stage().value()" (valueChange)="form.stage().value.set($event)">
+          @for (stage of stages; track stage) {
+            <mat-option [value]="stage">{{ stageLabels[stage] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      
+      <!-- <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Contact</mat-label>
+        <input matInput type="text" [formField]="form.contactName" />
+      </mat-form-field> -->
+     
+      
+      <mat-form-field appearance="outline" class="w-full md:col-span-2">
+        <mat-label>Description</mat-label>
+        <textarea matInput rows="4" [formField]="form.description"></textarea>
+      </mat-form-field>
+
+      <mat-checkbox
+        class="md:col-span-2"
+        [checked]="form.public().value()"
+        (change)="form.public().value.set($event.checked)"
+        >Public deal</mat-checkbox>
+
+      <div class="flex justify-between gap-5 md:col-span-2">
         <button mat-flat-button (click)="onCancel()">Cancel</button>
         <button mat-flat-button (click)="onSave()">Save</button>
       </div>
@@ -38,6 +90,9 @@ import { Task } from '@feature/deals/model/task';
   `,
 })
 export class DealEditor {
+  readonly stages = DEAL_STAGES;
+  readonly stageLabels = DealStageLabel;
+
   readonly deal = input<Deal>(EMPTY_DEAL);
 
   draft = linkedSignal<Deal & { tasks: Task[] }>(() => {
