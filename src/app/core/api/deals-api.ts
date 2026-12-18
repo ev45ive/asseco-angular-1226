@@ -16,9 +16,6 @@ export class Auth {
 @Service()
 export class DealsAPI {
   http = inject(HttpClient);
-  auth = inject(Auth);
-
-  API_URL = 'http://localhost:3000/api';
 
   transformDeal = (deal: components['schemas']['Deal']): Deal => {
     return { ...deal, contactName: '??' } as Deal;
@@ -28,14 +25,10 @@ export class DealsAPI {
     type APIDealsPath = paths['/deals']['get'];
     type APIDealResponse = APIDealsPath['responses']['200']['content']['application/json'];
 
-    return this.http
-      .get<Required<APIDealResponse>>(this.API_URL + ('/deals' satisfies keyof paths), {
-        headers: { ...this.auth.getAuthHeaders() },
-      })
-      .pipe(
-        map((resp) => resp.items),
-        map((items) => items.map(this.transformDeal)),
-      );
+    return this.http.get<Required<APIDealResponse>>('/deals' satisfies keyof paths, {}).pipe(
+      map((resp) => resp.items),
+      map((items) => items.map(this.transformDeal)),
+    );
   }
 
   fetchDeal(id: string) {
@@ -44,9 +37,7 @@ export class DealsAPI {
 
     return (
       this.http
-        .get<Required<APIDealResponse>>(this.API_URL + `/deals/${id}`, {
-          headers: { ...this.auth.getAuthHeaders() },
-        })
+        .get<Required<APIDealResponse>>(`/deals/${id}`, {})
         //   .pipe(map(this.transformDeal));
         .pipe(
           switchMap((deal) => {
@@ -60,9 +51,7 @@ export class DealsAPI {
     );
   }
   fetchContactById(id: string) {
-    return this.http.get<Contact>(this.API_URL + '/contacts/' + id, {
-      headers: { ...this.auth.getAuthHeaders() },
-    });
+    return this.http.get<Contact>('/contacts/' + id, {});
   }
 }
 
