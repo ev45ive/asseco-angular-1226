@@ -113,3 +113,7 @@ App dependencies direction
 - ui → model (and feature-local state when justified)
 - data → model
 - model → preferably pure TypeScript, no Angular dependencies
+
+## See also
+- [FEATURE-GUIDELINES.md](./FEATURE-GUIDELINES.md) – patterns and best practices for new features
+- [ARCHITECTURE-ANALYSIS.md](./ARCHITECTURE-ANALYSIS.md) – analysis of `deals`, `shared`, `core` and known deviations

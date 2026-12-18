@@ -1197,7 +1197,7 @@ I'm checking that the editor template's Save action and the `Deal` and `Task` im
 
 Now I'll run the production build to type-check the new Standard Schema wiring.
 
-_**Agent (claude-haiku-5.5 2026-12-18 15:07:36Z)**_
+_**Agent (claude-haiku-5.5 2026-12-18 15:13:57Z)**_
 
 <tool-use data-tool-type="shell" data-tool-name="powershell"><details>
 <summary>Tool use: **powershell**</summary>
@@ -1207,4 +1207,158 @@ Build Angular app to type-check changes
 ```powershell
 npx ng build 2>&1 | Select-Object -Last 40
 ```
+
+**Result:**
+
+```text
+The user rejected this tool call. User feedback: The user denied permission.
+```
 </details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 15:14:00Z)**_
+
+<think><details><summary>Thought Process</summary>
+The build was denied, so I won't run it again or look for a workaround like a lighter type check, since that would be the same kind of command. Without it I can't verify the change, so I'll stop here and tell the user, then review the final code by viewing the file to make sure it's right.
+</details></think>
+
+The build was denied, so I won't run it or try another way to validate. I'll re-read the changed code to check it by hand.
+
+_**Agent (claude-haiku-5.5 2026-12-18 15:14:00Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="view"><details>
+<summary>Tool use: **view**</summary>
+
+view the file at c:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts.
+
+**Input:**
+
+- path: `c:\Projects\asseco-angular-1226\src\app\features\deals\data\deals.store.ts`
+- view_range: `[1,60]`
+
+**Result:**
+
+```
+import { computed, inject, Service, Signal, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { DealsAPI } from '@core/api/deals-api';
+import { components } from '@core/model/api.model';
+import { tap, throwError } from 'rxjs';
+import { Deal } from '../model/deal';
+import { dealSchema } from '../model/deal.schema';
+
+type DealsById = Readonly<Record<Deal['id'], Deal>>;
+type Contact = Required<components['schemas']['Contact']>;
+type ContactsById = Readonly<Record<Contact['id'], Contact>>;
+
+@Service()
+export class DealsStore {
+  dealsAPI = inject(DealsAPI);
+
+  filter = signal('');
+
+  // Entity cache, updated immutably on load and save
+  private readonly dealsCache = signal<DealsById>({});
+  readonly dealsById = this.dealsCache.asReadonly();
+
+  // Singleton
+  readonly dealsResource = rxResource({
+    params: () => ({ filter: this.filter() }),
+    stream: ({ params }) => {
+      return this.dealsAPI.fetchDeals(params.filter).pipe(tap((deals) => this.upsertDeals(deals)));
+    },
+    defaultValue: [],
+  });
+
+  loadDeal(id: Deal['id']) {
+    return this.dealsAPI.fetchDeal(id).pipe(tap((deal) => this.upsertDeal(deal)));
+  }
+
+  selectDealById(id: Signal<Deal['id'] | undefined>) {
+    return computed(() => {
+      const key = id();
+      return key ? this.dealsById()[key] : undefined;
+    });
+  }
+
+  saveDeal(draft: Deal) {
+    const parsed = dealSchema.safeParse(draft);
+    if (!parsed.success) {
+      return throwError(() => parsed.error);
+    }
+
+    return this.dealsAPI.saveDeal(parsed.data.id, parsed.data).pipe(
+      tap((saved) => {
+        this.upsertDeal(saved);
+        this.dealsResource.reload();
+      }),
+    );
+  }
+
+  // Contact entity cache, updated immutably on load
+  private readonly contactsCache = signal<ContactsById>({});
+  readonly contactsById = this.contactsCache.asReadonly();
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 15:14:00Z)**_
+
+<tool-use data-tool-type="read" data-tool-name="view"><details>
+<summary>Tool use: **view**</summary>
+
+view the file at c:\Projects\asseco-angular-1226\src\app\features\deals\model\deal.schema.ts.
+
+**Input:**
+
+- path: `c:\Projects\asseco-angular-1226\src\app\features\deals\model\deal.schema.ts`
+
+**Result:**
+
+```
+import { z } from 'zod';
+
+export const taskSchema = z.object({
+  id: z.string(),
+  title: z.string().min(1, { message: 'Task title is required' }),
+  priority: z.enum(['low', 'medium', 'high']),
+  completed: z.boolean(),
+});
+
+export const dealSchema = z.object({
+  id: z.string(),
+  title: z
+    .string({ message: 'Title is required' })
+    .min(1, { message: 'Title is required' })
+    .min(3, { message: 'Title too short' })
+    .max(100, { message: 'Title must be at most 100 characters' }),
+  description: z.string(),
+  stage: z.enum(['new', 'negotiation', 'proposal', 'closed-won', 'closed-lost']),
+  value: z.number({ message: 'Value must be a number' }).min(0, { message: 'Value cannot be negative' }),
+  public: z.boolean(),
+  contactId: z.string(),
+  tasks: z.array(taskSchema),
+});
+```
+</details></tool-use>
+
+_**Agent (claude-haiku-5.5 2026-12-18 15:14:04Z)**_
+
+<think><details><summary>Thought Process</summary>
+I'm checking whether saveDeal still works with the draft: the parse step strips unknown keys and rejects null values, which looks fine. The open worry is contactId, since mock deals may not carry it, and I can't confirm that without running the editor.
+
+The createDeal path now throws synchronously, but since the form action doesn't await anything on create, the throw should surface as a rejected promise inside the async action, which is fine. I still need to check that the deal editor's `validateStandardSchema(schema, dealSchema)` call is type-compatible, and I haven't verified that in a browser or run any tests, so I'll say that plainly in the summary.
+</details></think>
+
+I implemented the Zod validation, but I haven't verified it. You denied `ng build`, so the type-check and the browser check are still pending.
+
+**Changes**
+- **Added `zod` 4.6.7** to `dependencies` via `npm i zod`.
+- **New [deal.schema.ts](/c:/Projects/asseco-angular-1226/src/app/features/deals/model/deal.schema.ts)** exports `dealSchema` and `taskSchema`. It uses the existing messages ("Title is required", "Title too short", "Task title is required"). It also adds two rules that weren't enforced before: title max 100 characters, which the `/ 100` hint implied, and value cannot be negative.
+- **[deal-editor.ts](/c:/Projects/asseco-angular-1226/src/app/features/deals/ui/deal-editor/deal-editor.ts)**: the inline `required`/`minLength`/`applyEach` rules are replaced by `validateStandardSchema(schema, dealSchema)`. The template is unchanged.
+- **[deals.store.ts](/c:/Projects/asseco-angular-1226/src/app/features/deals/data/deals.store.ts)**: `saveDeal` parses the draft and returns `throwError` on failure, otherwise it sends `parsed.data` to the API. `createDeal` parses and throws on failure.
+
+**Not yet verified**
+- **Type-check:** I haven't confirmed that `validateStandardSchema(schema, dealSchema)` compiles against the form's model type.
+- **Runtime:** I haven't checked the editor on `/deals/new` or an existing deal.
+- **Mock data:** I haven't confirmed that existing deals have `contactId` and `description`. If they don't, the new schema will block saving them.
+
+Should I run the checks another way, for example `npx tsc -p tsconfig.app.json --noEmit`, or would you rather run `ng build` yourself?
