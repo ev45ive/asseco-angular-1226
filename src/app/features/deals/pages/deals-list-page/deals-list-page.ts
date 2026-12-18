@@ -13,6 +13,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { provideFormConfig } from '@core/providers/forms';
 import { DealsAPI } from '@core/api/deals-api';
+import { tap } from 'rxjs';
 
 @Component({
   imports: [
@@ -119,7 +120,19 @@ export class DealsListPage {
   dealsAPI = inject(DealsAPI);
 
   loadingDeals = effect(async (onCleanup) => {
-    this.dealsAPI.fetchDeals();
+    const sub = this.dealsAPI
+      .fetchDeals()
+      .pipe(
+        tap({
+          subscribe: () => this.loading.set(true),
+          finalize: () => this.loading.set(false),
+        }),
+      )
+      .subscribe({
+        next: (deals) => this.deals.set(deals),
+        // error: (error) => console.log(error),
+      });
+    onCleanup(() => sub.unsubscribe());
   });
 
   dealEffect = effect(async (onCleanup) => {
