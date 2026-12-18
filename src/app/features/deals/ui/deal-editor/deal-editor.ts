@@ -92,9 +92,9 @@ export class DealEditor {
   readonly stages = DEAL_STAGES;
   readonly stageLabels = DealStageLabel;
 
-  readonly titleErrorMatcher: ErrorStateMatcher = {
-    isErrorState: () => this.form.title().invalid() && this.form.title().touched(),
-  };
+    readonly titleErrorMatcher: ErrorStateMatcher = {
+      isErrorState: () => this.form.title().invalid() && this.form.title().touched(),
+    };
 
   readonly deal = input<Deal>(EMPTY_DEAL);
 
