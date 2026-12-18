@@ -20,10 +20,11 @@ import { FormsModule } from '@angular/forms';
     <div class="grid gap-5">
       <input type="text" class="border p-2" [(ngModel)]="title" />
       
-      <input type="text" class="border p-2" [(ngModel)]="draft().title" />
-       <input [ngModel]="draft().title" (ngModelChange)="draft().title = $event" />
-       <input [ngModel]="draft().title" (ngModelChange)="draft.update(d=>d.title = $event)" />
-       <input [ngModel]="draft().title" (ngModelChange)="draft.update(d=>({...d, title: $event}))" />
+      <!-- <input [ngModel]="draft().title" (ngModelChange)="draft.update(d=>({...d, title: $event}))" /> -->
+      
+      <!-- <input type="text" class="border p-2" [(ngModel)]="draft().title" /> -->
+       <!-- <input [ngModel]="draft().title" (ngModelChange)="draft().title = $event" /> -->
+       <!-- <input [ngModel]="draft().title" (ngModelChange)="draft.update(d=>d.title = $any($event))" /> -->
 
       <div class="flex justify-between gap-5">
         <button mat-flat-button (click)="onCancel()">Cancel</button>
@@ -38,7 +39,7 @@ export class DealEditor /* implements OnInit, OnChanges */ {
   draft = linkedSignal<Deal>(() => {
     return { ...(this.deal() ?? EMPTY_DEAL) };
   });
-  
+
   title = linkedSignal(() => this.draft().title )
 
   save = output<Deal>();
