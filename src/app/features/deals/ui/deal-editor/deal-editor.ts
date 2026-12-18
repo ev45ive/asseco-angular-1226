@@ -15,7 +15,14 @@ import { MatAnchor } from '@angular/material/button';
 import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
 import { form, minLength, required, FormField, applyEach, FormRoot } from '@angular/forms/signals';
 import { Task } from '@feature/deals/model/task';
-import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import {
+  MAT_FORM_FIELD_DEFAULT_OPTIONS,
+  MatError,
+  MatFormField,
+  MatFormFieldDefaultOptions,
+  MatHint,
+  MatLabel,
+} from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatSelect } from '@angular/material/select';
 import { ErrorStateMatcher, MatOption } from '@angular/material/core';
@@ -39,10 +46,19 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
   ],
   selector: 'app-deal-editor',
   styles: ``,
+  providers: [
+    {
+      //  injection token.
+      provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
+      useValue: {
+        appearance: 'outline',
+      } satisfies MatFormFieldDefaultOptions,
+    },
+  ],
   template: `
     <!-- <form></form> -->
     <form class="grid gap-5 md:grid-cols-2" [formRoot]="form">
-      <mat-form-field appearance="outline" class="w-full col-span-full">
+      <mat-form-field class="w-full col-span-full">
         <mat-label>Title</mat-label>
         <input
           matInput
@@ -56,12 +72,12 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
         </mat-error>
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="w-full">
+      <mat-form-field class="w-full">
         <mat-label>Value ($)</mat-label>
         <input matInput type="number" [formField]="form.value" />
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="w-full">
+      <mat-form-field class="w-full">
         <mat-label>Stage</mat-label>
         <mat-select [value]="form.stage().value()" (valueChange)="form.stage().value.set($event)">
           @for (stage of stages; track stage) {
@@ -70,7 +86,7 @@ import { DEAL_STAGES, DealStageLabel } from '../../model/deal-stage-config';
         </mat-select>
       </mat-form-field>
 
-      <!-- <mat-form-field appearance="outline" class="w-full">
+      <!-- <mat-form-field class="w-full">
         <mat-label>Contact</mat-label>
         <input matInput type="text" [formField]="form.contactName" />
       </mat-form-field> -->
