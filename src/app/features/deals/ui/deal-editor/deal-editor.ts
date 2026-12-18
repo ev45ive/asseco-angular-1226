@@ -12,18 +12,19 @@ import {
 } from '@angular/core';
 import { Deal } from '../../model/deal';
 import { MatAnchor } from '@angular/material/button';
-import { FormsModule, NgModel } from '@angular/forms';
+import { ControlContainer, FormsModule, NgForm, NgModel } from '@angular/forms';
 
 @Component({
   imports: [MatAnchor, FormsModule],
   selector: 'app-deal-editor',
   styles: ``,
   template: `
-    <div class="grid gap-5">
+      <!-- <form></form> -->
+    <form class="grid gap-5" #formRef="ngForm">
       <input
         type="text"
         class="border p-2"
-        #titleEl
+        #titleEl name="title"
         [ngModel]="draft().title"
         #titleRef="ngModel"
         required
@@ -38,11 +39,15 @@ import { FormsModule, NgModel } from '@angular/forms';
       <div class=" text-muted">{{ titleRef.value?.length }} / 100</div>
 
 
+      <div ngModelGroup="banana">
+        <input type="hidden" ngModel name="tajne" value="tajen">
+      </div>
+
       <div class="flex justify-between gap-5">
         <button mat-flat-button (click)="onCancel()">Cancel</button>
         <button mat-flat-button (click)="onSave()">Save</button>
       </div>
-    </div>
+    </form>
   `,
 })
 export class DealEditor {
@@ -55,13 +60,23 @@ export class DealEditor {
   // title = linkedSignal(() => this.draft().title);
   
   titleRef = viewChild<NgModel>('titleRef')
-  formFields = viewChildren(NgModel)
+  // formFields = viewChildren(NgModel)
+
+  // formRef = viewChild<NgForm>('formRef')
+  // formRef = viewChildren(ControlContainer)
+  formRef = viewChild(ControlContainer)
 
   save = output<Deal>();
   cancel = output();
 
   onSave() {
-    const fields = this.formFields()
+    const form = this.formRef()
+    if(!form || form?.invalid) return;
+    
+    form.control?.disable()
+    
+    form.value
+
     debugger
     this.save.emit({
       ...this.draft(),
